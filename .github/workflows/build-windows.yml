@@ -1,0 +1,101 @@
+name: Build Windows (EXEs e instalador)
+
+# Processo de BUILD: gera os 7 .exe, compila o instalador com Inno Setup e publica tudo como artefato.
+# Não há testes automatizados nem inicialização dos aplicativos neste workflow.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Gerar EXEs e instalador
+    runs-on: windows-2022
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Usar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Conferir os arquivos necessários para o build
+        shell: pwsh
+        run: |
+          $faltando = 0
+          foreach ($f in 'app/server.js','app/agente.js','app/package.json','app/build-exes.js','app/icone.ico','app/public/index.html','NFC-e-RMC.iss') {
+            if (-not (Test-Path $f)) { Write-Host "::error::Arquivo ausente: $f"; $faltando++ }
+          }
+          if ($faltando -gt 0) { exit 1 }
+          node --version
+
+      - name: Preparar a cópia de build (sem dados locais)
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force build -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force build | Out-Null
+          Copy-Item -Recurse -Force app build/app
+          Remove-Item -Recurse -Force build/app/data, build/app/node_modules -ErrorAction SilentlyContinue
+
+      - name: Instalar as dependências de build (postject e rcedit)
+        working-directory: build/app
+        shell: pwsh
+        run: npm install --no-audit --no-fund
+
+      - name: Gerar os 7 .exe (Node SEA)
+        working-directory: build/app
+        shell: pwsh
+        run: |
+          node build-exes.js ../out
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::Falha ao gerar os executáveis"; exit 1 }
+
+      - name: Conferir que os 7 .exe foram gerados
+        shell: pwsh
+        run: |
+          $esperados = @(
+            'build/out/NFC-e RMC/NFC-e RMC.exe',
+            'build/out/Orcamentos/Orcamentos.exe',
+            'build/out/Cupom Fiscal/Cupom Fiscal.exe',
+            'build/out/Cadastro de Produtos/Cadastro de Produtos.exe',
+            'build/out/Contas a Receber/Contas a Receber.exe',
+            'build/out/Leitor/Leitor.exe',
+            'build/out/Agente TEF/Agente TEF 4.1.8.exe'
+          )
+          $faltando = $esperados | Where-Object { -not (Test-Path $_) }
+          if ($faltando) { $faltando | ForEach-Object { Write-Host "::error::EXE não gerado: $_" }; exit 1 }
+          Get-ChildItem build/out -Recurse -Filter *.exe | ForEach-Object { '{0,12:N0}  {1}' -f $_.Length, $_.FullName }
+
+      - name: Instalar o Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Compilar o instalador (NFC-e-RMC.iss)
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { Write-Host "::error::ISCC.exe não encontrado em $iscc"; exit 1 }
+          & $iscc 'NFC-e-RMC.iss'
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::Falha ao compilar o instalador"; exit 1 }
+          if (-not (Get-ChildItem dist -Filter 'NFC-e-RMC-Setup*.exe' -ErrorAction SilentlyContinue)) { Write-Host "::error::Instalador não gerado em dist/"; exit 1 }
+
+      - name: Organizar tudo em uma pasta de saída
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force saida -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force saida | Out-Null
+          Copy-Item -Recurse build/out/* saida/
+          New-Item -ItemType Directory -Force saida/Instalador | Out-Null
+          Copy-Item dist/NFC-e-RMC-Setup*.exe saida/Instalador/
+          Get-ChildItem saida -Recurse -File | ForEach-Object { '{0,12:N0}  {1}' -f $_.Length, $_.FullName.Substring((Get-Location).Path.Length) }
+
+      - name: Publicar os arquivos gerados (artefato)
+        uses: actions/upload-artifact@v4
+        with:
+          name: RMC-Windows-EXEs-e-Instalador
+          path: saida/
+          if-no-files-found: error
