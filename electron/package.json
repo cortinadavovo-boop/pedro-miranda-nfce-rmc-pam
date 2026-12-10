@@ -1,0 +1,57 @@
+{
+  "name": "nfce-rmc-electron",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NFC-e RMC: janelas nativas do Windows (Electron) sobre o servidor do sistema",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "br.mercadomiranda.nfce",
+    "productName": "NFC-e RMC",
+    "executableName": "NFC-e RMC",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron-main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "app",
+        "to": "app",
+        "filter": [
+          "**/*",
+          "!data/**",
+          "!node_modules/**",
+          "!dist/**"
+        ]
+      },
+      {
+        "from": "runtime",
+        "to": "runtime"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icone.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NFC-e RMC",
+      "artifactName": "NFC-e-RMC-Setup-${version}.exe"
+    }
+  }
+}

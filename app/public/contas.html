@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Contas à Receber</title><script>(function(){var k="rmc_boot:"+location.pathname;if(!sessionStorage[k]){window.__BOOTWAIT=true;location.replace("/boot.html?next="+encodeURIComponent(location.pathname+location.search+location.hash))}})()</script><link rel="icon" type="image/png" href="/favicon.png"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/ret.css"></head><body>
+<div class="hd"><div class="lg"><img src="/rmc-logo.png" alt="RMC"><small>RETAGUARDA</small></div><h1 id="ttl"></h1><div class="r"><div id="clk"></div><div id="usr"></div></div></div>
+<div class="tb"><button class="b p" onclick="nova()">➕ Nova Conta</button><button class="b" onclick="pesq()">🔍 Pesquisar</button><button class="b" onclick="imp()">🖨 Imprimir</button><button class="b" onclick="baixar()">✔ Dar Baixa na Conta Selecionada</button><button class="b" onclick="excluir()">✖ Excluir</button></div>
+<main><div id="res"></div><div class="grid"><table><thead><tr><th>Nº Conta</th><th>Cliente</th><th>Forma Pagto</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div></main>
+<footer><span id="us2"></span><span id="net"></span></footer>
+<div class="ov" id="o-nova"><div class="dlg"><div class="dt"><span>💰 Nova Conta a Receber</span><a onclick="fecha('o-nova')">✖</a></div><div class="dp">
+<div class="fr"><label>Cliente:</label><div style="display:flex;gap:6px"><input id="cli" list="dl-cli" autocomplete="off" onkeydown="nx(event,'forma')"><button class="b" onclick="pickCli(c=>{$('cli').value=c.nome;$('forma').focus()})">🔍</button></div><datalist id="dl-cli"></datalist></div>
+<div class="fr"><label>Forma de Pagamento:</label><select id="forma" onkeydown="nx(event,'valor')"></select></div>
+<div class="fr"><label>Valor:</label><input id="valor" inputmode="decimal" placeholder="0,00" onkeydown="nx(event,'venc')"></div>
+<div class="fr"><label>Vencimento:</label><input id="venc" type="date" onkeydown="nx(event,'bs')"></div>
+<div class="err" id="err"></div><div class="row"><button class="b p" id="bs" onclick="salvar()">✔ Salvar</button><button class="b" onclick="fecha('o-nova')">✖ Cancelar</button></div></div></div></div>
+<div class="ov" id="o-pesq"><div class="dlg" style="width:min(440px,94vw)"><div class="dt"><span>🔍 Pesquisar</span><a onclick="fecha('o-pesq')">✖</a></div><div class="dp"><input id="q" placeholder="Nº da conta, cliente, forma ou status" onkeydown="if(event.key=='Enter')buscar()"><div class="row"><button class="b p" onclick="buscar()">🔍 Pesquisar</button><button class="b" onclick="filtro='';$('q').value='';buscar()">Limpar</button></div></div></div></div>
+<div class="ov" id="o-baixa"><div class="dlg" style="width:min(560px,94vw)"><div class="dt"><span>💲 Dar Baixa na Conta a Receber</span><a onclick="fecha('o-baixa')">✖</a></div><div class="dp"><div id="bc" style="font-weight:700;margin-bottom:8px"></div>Selecione o status da baixa:<select id="bst" style="margin-top:6px" onkeydown="if(event.key=='Enter'){event.preventDefault();confBaixa()}"></select><div class="row"><button class="b p" onclick="confBaixa()">✔ Confirmar</button><button class="b" onclick="fecha('o-baixa')">✖ Cancelar</button></div></div></div></div>
+<div id="print"></div><script src="/ret.js"></script><script src="/autoriza.js"></script>
+<script>
+let L=[],sel=0,filtro='';const pode=['ADMIN','GERENTE'].includes(S&&S.nivel);
+function nx(e,id){if(e.key==='Enter'){e.preventDefault();$(id).focus()}}
+async function init(){header('Contas à Receber');$('us2').textContent='Usuário: '+S.nome+' ('+S.nivel+')';const o=await(await api('/api/contas/opcoes')).json();
+ $('forma').innerHTML=o.formas.map(t=>`<option>${t}</option>`).join('');$('bst').innerHTML=o.baixas.map(t=>`<option>${t}</option>`).join('');await loadCli();load();setInterval(load,4000)}
+async function load(){try{L=await(await api('/api/contas?q='+encodeURIComponent(filtro))).json();$('net').textContent='● Conectado ao servidor'}catch{$('net').textContent='● Sem conexão';return}
+ if(sel>=L.length)sel=L.length-1;if(sel<0)sel=0;draw()}
+function draw(){$('tb').innerHTML=L.map((c,i)=>`<tr class="${i==sel?'sel':''}" onclick="sel=${i};draw()"><td>${P6(c.id)}</td><td>${esc(c.cliente)}</td><td>${c.forma}</td><td>${R(c.valor)}</td><td>${fdate(c.vencimento)}</td><td>${c.status}</td></tr>`).join('')||'<tr><td colspan=6>Nenhuma conta.</td></tr>';
+ const ab=L.filter(c=>c.status==='EM ABERTO');$('res').textContent='RESULTADO: '+ab.length+' - EM ABERTO  |  A RECEBER: '+R(ab.reduce((a,c)=>a+c.valor,0))+(filtro?'  (filtro: '+filtro+')':'')}
+function nova(){$('cli').value='';$('valor').value='';$('err').textContent='';$('forma').selectedIndex=0;const d=new Date();d.setDate(d.getDate()+30);$('venc').value=d.toISOString().slice(0,10);abre('o-nova');$('cli').focus()}
+async function salvar(){$('err').textContent='';const c=findCli($('cli').value);
+ if(!c){await info('Informe o cliente para lançar a promissória na conta!');$('cli').focus();return}
+ const v=parseFloat(String($('valor').value).includes(',')?$('valor').value.replace(/\./g,'').replace(',','.'):$('valor').value);
+ const r=await api('/api/contas','POST',{cliente_id:c.id,forma:$('forma').value,valor:v,vencimento:$('venc').value}),d=await r.json();if(!r.ok){$('err').textContent=d.erro;return}fecha('o-nova');sel=0;load()}
+function atual(){if(!L[sel]){info('Selecione uma conta na lista.');return null}return L[sel]}
+function pesq(){$('q').value=filtro;abre('o-pesq');$('q').focus()}
+function buscar(){filtro=$('q').value.trim();sel=0;fecha('o-pesq');load()}
+function slip(c){return [ctr('MERCADO MIRANDA'),ctr('MERCADO MIRANDA - CEP: 76620-000'),LN,ctr('CONTA A RECEBER Nº '+P6(c.id)),LN,'Cliente: '+c.cliente,'Forma: '+c.forma,pd('Valor:',R(c.valor)),'Vencimento: '+fdate(c.vencimento),'Status: '+c.status,c.venda_id?'Origem: venda '+P6(c.venda_id):'',LN,'','_'.repeat(W),ctr('Assinatura do cliente'),''].filter(x=>x!==null).join('\n')}
+async function imp(){const c=atual();if(c)await imprimir(slip(c))}
+let AUT=null;
+async function baixar(){const c=atual();if(!c)return;if(c.status!=='EM ABERTO'){info('Esta conta já foi baixada ('+c.status+').');return}
+ AUT=await AUTORIZA.pedir({titulo:'Baixar a conta '+P6(c.id),token:S.token,alvo:'conta:'+c.id});if(!AUT)return;$('bc').textContent='Conta '+P6(c.id)+' — '+c.cliente+' — '+R(c.valor)+'  (autorizado por '+AUT.nome+')';abre('o-baixa');$('bst').focus()}
+async function confBaixa(){const c=L[sel],r=await api('/api/contas/'+c.id+'/baixa','POST',{status:$('bst').value},{'x-autorizacao':AUT?AUT.ticket:''});if(!r.ok){info((await r.json()).erro);return}fecha('o-baixa');load()}
+async function excluir(){const c=atual();if(!c)return;if(!pode){info('Somente ADMIN ou GERENTE podem excluir.');return}if(!await confirma('Excluir a conta '+P6(c.id)+' de '+c.cliente+'?'))return;await api('/api/contas/'+c.id,'DELETE');load()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['o-nova','o-pesq','o-baixa'].forEach(fecha)});init();
+</script></body></html>

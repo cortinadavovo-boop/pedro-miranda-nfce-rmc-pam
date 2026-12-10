@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>RMC PinPad TEF</title><link rel="icon" type="image/png" href="/favicon.png"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#0b5a26;color:#fff;font-family:Arial,sans-serif;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+#top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#08481e;font-weight:700;letter-spacing:1px}#top small{font-weight:400;opacity:.85;letter-spacing:0}#net{font-size:12px;white-space:nowrap}#net i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff5a5a;margin-right:6px}#net.on i{background:#5dff7a}
+#gear{background:#fff;color:#0b5a26;border:0;border-radius:8px;padding:9px 12px;font:700 14px Arial;white-space:nowrap}
+#scr{flex:1;min-height:0;background:linear-gradient(#17a047,#0b6b2d);margin:10px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;gap:10px;box-shadow:inset 0 0 0 3px #ffffff30}
+#t{font-size:25px;font-weight:800;line-height:1.2}#v{font-size:30px;font-weight:800}#sub{font-size:14px;opacity:.92}#ic{font-size:78px;line-height:1}canvas{background:#fff;border-radius:8px;width:min(52vw,210px);height:auto;aspect-ratio:1;image-rendering:pixelated;display:none}
+.sp{width:46px;height:46px;border:5px solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:r 1s linear infinite;display:none}@keyframes r{to{transform:rotate(360deg)}}
+#cfgbtn{display:none;background:#fff;color:#0b5a26;border:0;border-radius:10px;padding:14px 22px;font:800 17px Arial;margin-top:6px;box-shadow:0 3px 10px #0006}
+#demo{font-size:11px;background:#ffffff25;padding:3px 10px;border-radius:12px;letter-spacing:1px}
+#kp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px;background:#111}#kp button{font-size:22px;padding:13px;border:0;border-radius:8px;background:#2f2f33;color:#fff}#kp .c{background:#d22}#kp .e{background:#1ea34a}.pw{font-size:20px;letter-spacing:6px;min-height:24px}
+#foot{text-align:center;font-size:11px;opacity:.8;padding:0 0 6px}
+#cfg{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:9;padding:16px}#cfg.on{display:flex}#cfg .b{background:#fff;color:#0a2a5e;border-radius:12px;padding:18px;width:min(430px,100%)}#cfg h3{margin:0 0 4px}#cfg label{display:block;font-weight:700;margin-top:10px;font-size:14px}#cfg input{width:100%;padding:12px;margin-top:4px;border:2px solid #7aa0d4;border-radius:7px;font:inherit;font-size:17px}#cfg button{font:inherit;font-weight:700;padding:12px;border:1px solid #1d4f9c;border-radius:7px;background:#1c58b0;color:#fff;width:100%;margin-top:8px}#cfg button.s{background:#e9f2fd;color:#0a2a5e}#cfg small{color:#4a6a9c;display:block;margin-top:8px}</style></head><body>
+<div id="top"><span>RMC PINPAD TEF</span><span id="net"><i></i><span id="nt">conectando…</span></span><button id="gear" onclick="abreCfg()">⚙ IP do RMC</button></div>
+<div id="scr"><div id="ic"></div><div class="sp" id="sp"></div><canvas id="qr" width="25" height="25"></canvas><div id="t">…</div><div id="v"></div><div id="sub"></div><button id="cfgbtn" onclick="abreCfg()">⚙ Digitar o IP do RMC</button><div class="pw" id="pw"></div><span id="demo">DEMONSTRAÇÃO</span></div>
+<div id="kp"></div><div id="foot">MERCADO MIRANDA · não processa pagamentos reais</div>
+<div id="cfg"><div class="b"><h3>Servidor do RMC</h3><small style="margin:0 0 4px">Esta tela já veio do RMC e conecta sozinha. Use só para trocar de computador (digite o IP do outro RMC).</small>
+<label for="addr">IP do RMC</label><input id="addr" placeholder="ex.: 192.168.0.10" autocapitalize="off" autocomplete="off" inputmode="url">
+<label for="nome">Nome deste PinPad (opcional)</label><input id="nome" maxlength="30" placeholder="PINPAD 1">
+<button onclick="salvaCfg()">Salvar e conectar</button><button class="s" onclick="fechaCfg()">Fechar</button></div></div>
+<script>
+const $=i=>document.getElementById(i);
+const SERVED=true;
+const DEV=()=>localStorage.pinpad_nome||'PINPAD 1';
+let cmd=null,pw='',wl=null;
+/* ---- servidor (IP do RMC) ---- */
+const CFG={addr:localStorage.nfce_addr||'',chave:localStorage.nfce_chave||''};
+const base=()=>{if(SERVED)return '';let a=CFG.addr.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(!a)return'';if(!/:\d+$/.test(a))a+=':3443';return 'https://'+a};
+const U=p=>SERVED?p:base()+p+(p.includes('?')?'&':'?')+'chave='+encodeURIComponent(CFG.chave);
+function abreCfg(){$('addr').value=SERVED?location.hostname:CFG.addr;if($('chave'))$('chave').value=CFG.chave;$('nome').value=localStorage.pinpad_nome||'';$('cfg').classList.add('on');$('addr').focus()}
+function fechaCfg(){$('cfg').classList.remove('on')}
+function salvaCfg(){const ip=$('addr').value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(!ip){alert('Digite o IP do computador do RMC (ex.: 192.168.0.10).');$('addr').focus();return}
+ localStorage.pinpad_nome=$('nome').value.trim()||'PINPAD 1';
+ if(SERVED){const host=/:\d+$/.test(ip)?ip:ip+':3000';if(ip.split(':')[0]!==location.hostname)location.href='http://'+host+'/pinpad.html';else{fechaCfg();poll()}return}
+ CFG.addr=ip;CFG.chave=$('chave').value.trim();localStorage.nfce_addr=CFG.addr;localStorage.nfce_chave=CFG.chave;fechaCfg();poll()}
+function aceitaCert(){const b=base()||('https://'+$('addr').value.trim().replace(/^https?:\/\//,'').replace(/:\d+$/,'')+':3443');if(!$('addr').value.trim()&&!b){alert('Digite o IP do RMC primeiro.');return}window.open(b+'/api/rede?chave='+encodeURIComponent($('chave')?$('chave').value.trim()||CFG.chave:''),'_blank')}
+/* ---- teclado / cancelar ---- */
+const keys=['1','2','3','4','5','6','7','8','9','CANCEL','0','ENTRA'];
+$('kp').innerHTML=keys.map(k=>`<button class="${k=='CANCEL'?'c':k=='ENTRA'?'e':''}" onclick="key('${k}')">${k}</button>`).join('');
+async function cancelar(){if(!cmd)return;try{await fetch(U('/api/tef/resp'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:cmd.id,r:'CANCEL'})})}catch{}}
+function key(k){if(k==='CANCEL'){pw='';cancelar()}else if(k==='ENTRA'){pw=''}else if(pw.length<6)pw+=k;$('pw').textContent='•'.repeat(pw.length);navigator.vibrate&&navigator.vibrate(15);if(!wl&&navigator.wakeLock){navigator.wakeLock.request('screen').then(x=>wl=x).catch(()=>{})}}
+function qr(){const c=$('qr').getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,25,25);c.fillStyle='#000';let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+ for(let y=0;y<25;y++)for(let x=0;x<25;x++)if(r()>.5)c.fillRect(x,y,1,1);
+ [[0,0],[18,0],[0,18]].forEach(([x,y])=>{c.fillStyle='#fff';c.fillRect(x-1,y-1,9,9);c.fillStyle='#000';c.fillRect(x,y,7,7);c.fillStyle='#fff';c.fillRect(x+1,y+1,5,5);c.fillStyle='#000';c.fillRect(x+2,y+2,3,3)})}
+qr();
+function tela(o){$('ic').textContent=o.ic||'';$('ic').style.display=o.ic?'block':'none';$('sp').style.display=o.sp?'block':'none';$('qr').style.display=o.qr?'block':'none';$('t').textContent=o.t||'';$('v').textContent=o.v||'';$('sub').textContent=o.sub||'';$('cfgbtn').style.display=o.cfg?'block':'none'}
+const R=n=>'R$ '+Number(n).toFixed(2).replace('.',',');
+function net(on,txt){$('net').className=on?'on':'';$('nt').textContent=txt}
+function render(d){net(true,'conectado');const c=d.cmd;cmd=c;
+ if(!d.ativo){tela({ic:'⛔',t:'TEF DESATIVADO',sub:'Ative o TEF no Agente de Comunicação.'});return}
+ if(c){const v=R(c.valor)+' · '+c.forma;
+  if(c.fase==='AGUARDANDO')tela({sp:1,t:'AGUARDANDO....',v});
+  else if(c.fase==='QR'){const rest=Math.max(0,Math.ceil((c.tq+c.dur-c.el)/1000));tela({qr:1,t:'PIX · Aproxime a câmera do seu celular',v,sub:'Confirmando em '+rest+' s'})}
+  else tela({ic:'((•))',t:'APROXIME, INSIRA OU DESLIZE O CARTÃO',v})}
+ else if(d.ultimo){const u=d.ultimo;if(u.fim==='APROVADO')tela({ic:'✔',t:'APROVADO',v:R(u.valor),sub:'(DEMONSTRAÇÃO)'});else if(u.fim==='CANCELADO')tela({ic:'✖',t:'CANCELADO'});else tela({ic:'⚠',t:'ERRO -30',sub:'Conexão perdida com o RMC',cfg:1})}
+ else tela({ic:'✔',t:'PINPAD CONECTADO',sub:'Aguardando pagamento'})}
+async function poll(){
+ if(!SERVED&&!base()){net(false,'não configurado');tela({ic:'⚙',t:'CONFIGURE O PINPAD',sub:'Digite o IP do computador do RMC.',cfg:1});return}
+ try{const r=await fetch(U('/api/tef/poll?dev='+encodeURIComponent(DEV())));if(r.status===403){net(false,'chave incorreta');tela({ic:'🔒',t:'AUTORIZAÇÃO PENDENTE',sub:'Chave incorreta. Confira no RMC (Ajuda › Servidor do PinPad TEF).',cfg:1});return}render(await r.json())}
+ catch{cmd=null;net(false,'sem conexão');tela({ic:'📡',t:'SEM CONEXÃO COM O RMC',sub:'Confira o Wi-Fi e o IP do RMC.',cfg:1})}}
+
+setInterval(poll,500);poll();
+</script></body></html>

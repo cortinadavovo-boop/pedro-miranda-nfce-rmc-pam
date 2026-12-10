@@ -1,0 +1,14 @@
+RMC - NFC-e RMC (sistema de vendas)
+
+APLICATIVOS (7):
+  NFC-e RMC, Orcamentos, Cupom Fiscal, Cadastro de Produtos, Contas a Receber, Leitor, Agente TEF 4.1.8
+
+INSTALAR: execute NFC-e-RMC-Setup-1.0.0.exe (gerado pelo GitHub Actions). Nao precisa instalar Node.js.
+Atalhos na area de trabalho e no menu Iniciar apontam para os .exe.
+Login padrao: USUARIO MESTRE / senha 123.
+
+DADOS: banco e certificados em %LOCALAPPDATA%\NFC-e RMC\data. Atualizacoes e desinstalacao nao apagam essa pasta.
+
+LEITOR DE CODIGO DE BARRAS USB: conecte o leitor no PC; ele funciona como teclado. Na tela de vendas o codigo lido lanca o produto.
+LEITOR PELA REDE (celular): menu Ajuda > Leitor de codigo de barras.
+PINPAD TEF: menu Ajuda > Servidor do PinPad TEF (IP e chave). Operacoes TEF sao DEMONSTRACAO.

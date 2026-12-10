@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cadastro de Produtos - MERCADO MIRANDA</title><script>(function(){var k="rmc_boot:"+location.pathname;if(!sessionStorage[k]){window.__BOOTWAIT=true;location.replace("/boot.html?next="+encodeURIComponent(location.pathname+location.search+location.hash))}})()</script><link rel="icon" type="image/png" href="/favicon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0;font:14px "Segoe UI",Arial,sans-serif;background:#cfe0f6;color:#0a2a5e;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(#1f5fb8,#0b3f8f);color:#fff;display:flex;align-items:center;gap:14px;padding:8px 18px}header img{height:46px;background:#fff;border-radius:4px;padding:2px}header h1{margin:0;font-size:22px;flex:1}header small{font-size:12.5px;font-weight:400;display:block}
+main{flex:1;display:flex;gap:10px;padding:10px;min-height:0}.l{flex:1.5;display:flex;flex-direction:column;gap:6px;min-width:0}.grid{flex:1;background:#fff;border:1px solid #1d4f9c;overflow:auto}
+table{width:100%;border-collapse:collapse}th{background:#dbe8f9;text-align:left;padding:6px;position:sticky;top:0}td{padding:5px 6px;border-bottom:1px solid #e3ebf7}tbody tr{cursor:pointer}tr.sel td{background:#1f6fd8;color:#fff}.n{text-align:right}
+.f{flex:1;max-width:390px;background:linear-gradient(#e9f2fd,#cfe0f6);border:1px solid #1d4f9c;border-radius:6px;align-self:flex-start}.t{background:linear-gradient(#5b9be0,#1f5fb8);color:#fff;padding:6px 10px;font-weight:600;border-radius:5px 5px 0 0}.p{padding:14px}
+label{display:block;margin-top:9px;font-weight:600;font-size:13px}input,select{font:inherit;padding:7px;border:1px solid #7aa0d4;border-radius:3px;width:100%}
+button{font:inherit;padding:9px 14px;border:1px solid #1d4f9c;border-radius:4px;background:linear-gradient(#4f93e3,#1c58b0);color:#fff;cursor:pointer}button.s{background:linear-gradient(#fff,#d5e3f5);color:#0a2a5e}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+.r{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}#m{min-height:22px;margin-top:8px;color:#b00020}footer{background:#0b3f8f;color:#fff;padding:6px 16px;display:flex;justify-content:space-between}
+.ov{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:50}.ov.on{display:flex}.dlg{background:#f4f8fe;border:1px solid #0b3f8f;border-radius:6px;box-shadow:0 10px 34px #000a;width:min(560px,94vw);max-height:94vh;display:flex;flex-direction:column}
+.dt{background:linear-gradient(#0b3f8f,#082f6e);color:#fff;padding:9px 12px;font-weight:700;display:flex;justify-content:space-between}.dt a{cursor:pointer}.dp{padding:16px;overflow:auto}
+.fr{display:grid;grid-template-columns:170px 1fr;gap:8px;align-items:center;margin:8px 0}.fr label{margin:0}.hint{font-size:12.5px;color:#4a6a9c;margin:2px 0 6px}.hl{background:#e6f1ff;border:1px solid #9bb7de;border-radius:4px;padding:8px;margin-top:8px;font-weight:600}
+.pv{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}.ctl{flex:1;min-width:230px}.lbl{background:#fff;color:#000;border:1px solid #333;border-radius:3px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.lbl .e{font:700 8px Arial;letter-spacing:1px;color:#333}.lbl .d{font:700 12px Arial;line-height:1.1;max-height:2.3em;overflow:hidden}.lbl .bc{flex:1;min-height:0;display:flex;align-items:center}.lbl .bc svg{width:100%;height:auto;max-height:100%}.lbl .pr{font:800 20px Arial;text-align:right}.lbl .cd{font:9px Arial;color:#333}
+.sheet{display:flex;flex-wrap:wrap;gap:2mm}.sheet .lbl{break-inside:avoid;page-break-inside:avoid;border:1px dashed #999}
+@media print{@page{margin:6mm}body>*:not(#print){display:none!important}#print{display:block!important}}#print{display:none;color:#000}
+.wprn{width:min(430px,94vw);background:#f0f0f0;border:1px solid #0a4a9e;box-shadow:0 10px 30px #000a;font:14px "Segoe UI",Arial,sans-serif;color:#000}
+.wprn .wt{background:linear-gradient(#1a6fd6,#0c4fb0);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:6px 8px;font-size:15px}
+.wprn .wtc{display:flex;gap:2px;align-items:center}.wprn .wtc span{display:inline-block;width:30px;height:22px;line-height:22px;text-align:center;font-size:14px;cursor:pointer}.wprn .wtc span:hover{background:#2f7be5}.wprn .wtc span.wxx:hover{background:#e81123}
+.wprn .wb{display:flex;gap:14px;padding:14px 14px 8px;align-items:flex-start}.wprn .wico{font-size:52px;line-height:1}
+.wprn .wlist{flex:1;background:#fff;border:1px solid #7a7a7a;min-height:150px}.wprn .wlist div{padding:6px 10px;cursor:pointer;font-size:15px;color:#000}.wprn .wlist div.sel{background:#0a64d2;color:#fff}
+.wprn .wq{padding:8px 14px;display:flex;align-items:center;gap:10px;border-top:1px solid #d0d0d0}.wprn .wq input{width:70px;padding:4px;border:1px solid #7a7a7a;background:#fff;color:#000}
+.wprn .wf{display:flex;justify-content:flex-end;gap:10px;padding:10px 14px;background:#e6e6e6;border-top:1px solid #d0d0d0}.wprn .wf button{min-width:96px;padding:6px 12px;border:1px solid #707070;background:linear-gradient(#f6f6f6,#dcdcdc);color:#000;cursor:pointer;font:inherit}.wprn .wf button.wok{border:2px solid #0a64d2}
+</style></head><body>
+<header><img src="/rmc-logo.png" alt="RMC"><h1>Cadastro de Produtos<small>MERCADO MIRANDA · CEP 76620-000</small></h1><button class="s" onclick="abreEtq()">🏷 Gerar Etiqueta</button><button class="s" onclick="fechar()">Fechar</button></header>
+<main><div class="l"><input id="q" placeholder="Pesquisar por código, código de barras ou nome" oninput="draw()"><div class="grid"><table><thead><tr><th>Código</th><th>Cód. barras</th><th>Descrição</th><th>Un</th><th class="n">Preço</th></tr></thead><tbody id="tb"></tbody></table></div><div id="cnt" style="font-size:12.5px"></div><div class="hint">Clique duas vezes no produto para calcular custo, lucro e preço de venda.</div></div>
+<div class="f"><div class="t" id="tt">Novo produto</div><div class="p"><input type="hidden" id="orig">
+<label>Código *</label><input id="c" maxlength="20" onkeydown="nx(event,'bar')"><label>Código de barras (EAN)</label><input id="bar" inputmode="numeric" maxlength="14" placeholder="opcional, 8 a 14 dígitos" onkeydown="nx(event,'d')">
+<label>Descrição *</label><input id="d" maxlength="80" onkeydown="nx(event,'u')"><label>Unidade</label><select id="u" onkeydown="nx(event,'pr')"><option>UN</option><option>KG</option><option>CX</option><option>PCT</option><option>LT</option><option>M</option><option>PAR</option></select>
+<label>Preço (R$) *</label><input id="pr" inputmode="decimal" placeholder="0,00" onkeydown="if(event.key=='Enter'){event.preventDefault();salvar()}">
+<div id="m"></div><div class="r"><button class="s" onclick="novo()">Novo</button><button id="bs" onclick="salvar()">Salvar</button><button class="s" id="bd" onclick="excluir()">Excluir</button></div></div></div></main>
+<footer><span id="us"></span><span id="net"></span></footer>
+
+<div class="ov" id="o-calc"><div class="dlg" style="width:min(500px,94vw)"><div class="dt"><span>💲 Custo e lucro do produto</span><a onclick="fechaCalc()">✖</a></div><div class="dp">
+<div id="cp" style="font-weight:700;margin-bottom:6px"></div>
+<div class="fr"><label>Custo de compra (R$):</label><input id="cc" inputmode="decimal" placeholder="0,00" oninput="calc('c')" onkeydown="nx(event,'cl')"></div>
+<div class="fr"><label>Lucro:</label><input id="cl" inputmode="decimal" placeholder="ex.: 30" oninput="calc('l')" onkeydown="nx(event,'cv')"></div>
+<div class="hint">Até 100 = porcentagem sobre o custo. Acima de 100 = valor em R$ somado ao custo.</div>
+<div class="fr"><label>Preço de venda (R$):</label><input id="cv" inputmode="decimal" placeholder="0,00" oninput="calc('v')" onkeydown="if(event.key=='Enter'){event.preventDefault();salvaCalc()}"></div>
+<div class="hl" id="cinfo"></div><div id="cerr" style="color:#b00020;min-height:20px;margin-top:6px"></div>
+<div class="r" style="justify-content:center"><button onclick="salvaCalc()">💾 Salvar</button><button class="s" onclick="fechaCalc()">Fechar</button></div></div></div></div>
+
+<div class="ov" id="o-etq"><div class="dlg" style="width:min(760px,96vw)"><div class="dt"><span>🏷 Etiqueta do produto</span><a onclick="fecha('o-etq')">✖</a></div><div class="dp"><div class="pv">
+<div class="ctl"><div class="fr" style="grid-template-columns:110px 1fr"><label>Produto:</label><select id="ep" onchange="etq()"></select></div>
+<div class="fr" style="grid-template-columns:110px 1fr"><label>Tamanho:</label><select id="et" onchange="etq()"><option value="50x30">50 × 30 mm</option><option value="60x40">60 × 40 mm</option><option value="40x25">40 × 25 mm</option></select></div>
+<div class="fr" style="grid-template-columns:110px 1fr"><label>Quantidade:</label><input id="eq" type="number" min="1" max="200" value="1" oninput="etq()"></div>
+<div class="fr" style="grid-template-columns:110px 1fr"><label>Código:</label><select id="ec" onchange="etq()"><option value="cad">Código de barras cadastrado</option><option value="int">Código interno (EAN-13)</option></select></div>
+<label style="font-weight:400"><input type="checkbox" id="epc" checked onchange="etq()" style="width:auto"> Mostrar o preço</label><div class="hint" id="eh"></div></div>
+<div><div class="hint">Pré-visualização</div><div id="lb"></div></div></div>
+<div class="r" style="justify-content:center"><button onclick="imprimeEtq()">🖨 Imprimir etiqueta</button><button class="s" onclick="fecha('o-etq')">Fechar</button></div></div></div></div>
+<div class="ov" id="o-imp" style="z-index:80"><div class="wprn"><div class="wt"><span>🖨 Em qual impressora imprimir a etiqueta?</span><span class="wtc"><span>—</span><span>☐</span><span class="wxx" onclick="fecha('o-imp')">✕</span></span></div><div class="wb"><div class="wico">🖨</div><div class="wlist" id="imp-list"><div class="sel" data-p="PANTUM PT-D160 (Rede)" onclick="impPick(this)">PANTUM PT-D160 (Rede)</div></div></div><div class="wq">Quantidade de etiquetas: <input id="imp-qt" type="number" min="1" max="200" value="1"></div><div class="wf"><button class="wok" onclick="impOk()">Imprimir</button><button onclick="fecha('o-imp')">Cancelar</button></div></div></div>
+<div class="ov" id="o-ask" style="z-index:90"><div class="dlg" style="width:min(430px,94vw)"><div class="dt"><span>Alterações não salvas</span></div><div class="dp"><div style="text-align:center;font-weight:700;margin:6px 0 12px">Deseja salvar as alterações que você fez no produto?</div><div class="r" style="justify-content:center"><button onclick="ask('sim')">Sim</button><button class="s" onclick="ask('nao')">Não</button><button class="s" onclick="ask('cancel')">Cancelar</button></div></div></div></div>
+<div id="print"></div>
+<script src="/ean.js"></script>
+<script>
+if(window.__BOOTWAIT)throw new Error("boot");
+const $=i=>document.getElementById(i),N2=n=>Number(n).toFixed(2).replace('.',','),R=n=>'R$ '+N2(n),r2=x=>Math.round(x*100)/100,esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=s=>{s=String(s).trim();if(!s)return NaN;return s.includes(',')?parseFloat(s.replace(/\./g,'').replace(',','.')):parseFloat(s)};
+let S=null,P=[],snap='',cur=null;try{S=JSON.parse(sessionStorage.rmc_user||'null')}catch{}
+if(!S||!S.token)location.replace('/login.html?reauth=1&next=/cadprodutos.html');
+const pode=S&&(S.nivel==='ADMIN'||S.nivel==='GERENTE');
+const fecha=i=>$(i).classList.remove('on'),abre=i=>$(i).classList.add('on');
+async function api(u,m='GET',b){const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json','x-token':S.token},body:b?JSON.stringify(b):undefined});if(r.status===401){sessionStorage.removeItem('rmc_user');location.replace('/login.html?reauth=1&next=/cadprodutos.html');throw 0}return r}
+function nx(e,id){if(e.key==='Enter'){e.preventDefault();$(id).focus()}}
+const formVals=()=>['c','bar','d','u','pr'].map(i=>$(i).value).join('|');
+const dirty=()=>formVals()!==snap;
+function setSnap(){snap=formVals()}
+async function load(){try{P=await(await fetch('/api/produtos')).json();$('net').textContent='● Conectado ao servidor'}catch{$('net').textContent='● Sem conexão';return}draw()}
+function draw(){const q=$('q').value.toLowerCase(),l=P.filter(p=>!q||p.codigo.toLowerCase().includes(q)||p.descricao.toLowerCase().includes(q)||(p.barras||'').includes(q));
+ $('tb').innerHTML=l.map(p=>`<tr class="${p.codigo===$('orig').value?'sel':''}" onclick="sel('${encodeURIComponent(p.codigo)}')" ondblclick="abreCalc('${encodeURIComponent(p.codigo)}')"><td>${esc(p.codigo)}</td><td>${esc(p.barras||'')}</td><td>${esc(p.descricao)}</td><td>${p.unidade||'UN'}</td><td class="n">${N2(p.preco)}</td></tr>`).join('')||'<tr><td colspan=5>Nenhum produto.</td></tr>';$('cnt').textContent=l.length+' de '+P.length+' produto(s)'}
+function novo(){['orig','c','bar','d','pr'].forEach(i=>$(i).value='');$('u').value='UN';$('tt').textContent='Novo produto';$('m').textContent='';setSnap();draw();if(pode)$('c').focus()}
+function edit(c){const p=P.find(x=>x.codigo===c);if(!p)return;$('orig').value=p.codigo;$('c').value=p.codigo;$('bar').value=p.barras||'';$('d').value=p.descricao;$('u').value=p.unidade||'UN';$('pr').value=N2(p.preco);$('tt').textContent='Editar produto';$('m').textContent='';setSnap();draw()}
+async function sel(c){c=decodeURIComponent(c);if(c===$('orig').value)return;if(pode&&dirty()){const a=await perguntaSalvar();if(a==='cancel')return;if(a==='sim'&&!(await salvar()))return}edit(c)}
+const corpo=()=>({codigo:$('c').value,barras:$('bar').value,descricao:$('d').value,unidade:$('u').value,preco:num($('pr').value),custo:(P.find(x=>x.codigo===$('orig').value)||{}).custo??null});
+async function salvar(){const o=$('orig').value,r=await api(o?'/api/produtos/'+encodeURIComponent(o):'/api/produtos',o?'PUT':'POST',corpo()),d=await r.json();
+ if(!r.ok){$('m').style.color='#b00020';$('m').textContent=d.erro||'Erro ao salvar';return false}await load();novo();$('m').style.color='#1a8a3a';$('m').textContent='Produto salvo.';return true}
+async function excluir(){const o=$('orig').value;if(!o){$('m').style.color='#b00020';$('m').textContent='Selecione um produto na lista.';return}if(!confirm('Excluir o produto "'+$('d').value+'"?'))return;
+ const r=await api('/api/produtos/'+encodeURIComponent(o),'DELETE');if(!r.ok){$('m').textContent=(await r.json()).erro;return}novo();load()}
+async function fechar(){if(pode&&dirty()){const a=await perguntaSalvar();if(a==='cancel')return;if(a==='sim'&&!(await salvar()))return}window.close();setTimeout(()=>alert('Feche esta janela pelo X da barra de título.'),300)}
+window.addEventListener('beforeunload',e=>{if(pode&&dirty()){e.preventDefault();e.returnValue=''}});
+/* pergunta "salvar alterações?" */
+let askRes=null;const perguntaSalvar=()=>new Promise(r=>{askRes=r;abre('o-ask')});function ask(v){fecha('o-ask');if(askRes)askRes(v);askRes=null}
+/* ---------- custo de compra / lucro (duplo clique) ---------- */
+let CC=null;
+function abreCalc(c){c=decodeURIComponent(c);const p=P.find(x=>x.codigo===c);if(!p)return;if(!pode){alert('Somente ADMIN ou GERENTE alteram produtos.');return}
+ CC={p,custo0:p.custo==null?'':N2(p.custo),preco0:N2(p.preco)};$('cp').textContent=p.codigo+' — '+p.descricao;$('cc').value=CC.custo0;$('cl').value='';$('cv').value=CC.preco0;$('cerr').textContent='';info();abre('o-calc');$('cc').focus();$('cc').select()}
+const ccDirty=()=>CC&&($('cc').value!==CC.custo0||$('cv').value!==CC.preco0);
+function lucroDe(custo,l){return l<=100?{r:r2(custo*l/100),t:l+'% sobre o custo'}:{r:r2(l),t:'R$ '+N2(l)+' sobre o custo'}}
+function calc(q){const custo=num($('cc').value),l=num($('cl').value);
+ if((q==='c'||q==='l')&&custo>=0&&!isNaN(l)&&l>=0){const x=lucroDe(custo,l);$('cv').value=N2(r2(custo+x.r))}info()}
+function info(){const custo=num($('cc').value),v=num($('cv').value),l=num($('cl').value);let t='';
+ if(!isNaN(l)&&l>=0)t+='Lucro informado: '+lucroDe(isNaN(custo)?0:custo,l).t.replace('.',',')+'<br>';
+ if(!isNaN(custo)&&custo>0&&!isNaN(v)){const lr=r2(v-custo);t+='Lucro atual: '+R(lr)+' ('+(lr/custo*100).toFixed(2).replace('.',',')+'% sobre o custo)'+(lr<0?' — PREÇO ABAIXO DO CUSTO':'')}
+ else t+=(t?'':'Informe o custo de compra para calcular o lucro.');$('cinfo').innerHTML=t}
+async function salvaCalc(){const custo=num($('cc').value),v=num($('cv').value);$('cerr').textContent='';
+ if($('cc').value.trim()&&!(custo>=0)){$('cerr').textContent='Custo inválido.';return false}if(!(v>=0)){$('cerr').textContent='Informe o preço de venda.';return false}
+ const p=CC.p,r=await api('/api/produtos/'+encodeURIComponent(p.codigo),'PUT',{codigo:p.codigo,barras:p.barras||'',descricao:p.descricao,unidade:p.unidade||'UN',preco:v,custo:$('cc').value.trim()?custo:null}),d=await r.json();
+ if(!r.ok){$('cerr').textContent=d.erro||'Erro ao salvar';return false}CC=null;fecha('o-calc');await load();if($('orig').value===p.codigo)edit(p.codigo);return true}
+async function fechaCalc(){if(ccDirty()){const a=await perguntaSalvar();if(a==='cancel')return;if(a==='sim'&&!(await salvaCalc()))return}CC=null;fecha('o-calc')}
+/* ---------- etiqueta ---------- */
+function abreEtq(){if(!P.length){alert('Nenhum produto cadastrado.');return}$('ep').innerHTML=P.map(p=>`<option value="${esc(p.codigo)}">${esc(p.codigo)} — ${esc(p.descricao)}</option>`).join('');if($('orig').value)$('ep').value=$('orig').value;abre('o-etq');etq()}
+function codEtq(p){const m=$('ec').value;if(m==='cad'){const e=p.barras&&EAN.encode(p.barras);return e?e.code:null}return EAN.interno(p.codigo)}
+function labelHTML(p,w,h,mostraPreco){const c=codEtq(p),f=h/30;
+ return `<div class="lbl" style="width:${w}mm;height:${h}mm;padding:${1.2*f}mm ${1.6*f}mm"><div class="e" style="font-size:${6*f+1}px">MERCADO MIRANDA</div><div class="d" style="font-size:${9*f+2}px">${esc(p.descricao)}</div><div class="bc">${c?EAN.svg(c,{w:200,h:50,texto:true}):'<span style="font-size:10px;color:#b00020">sem código de barras</span>'}</div><div class="cd" style="display:flex;justify-content:space-between;font-size:${6*f+2}px"><span>Cód. ${esc(p.codigo)}</span>${mostraPreco?`<span class="pr" style="font-size:${13*f+4}px">${R(p.preco)}</span>`:''}</div></div>`}
+function etq(){const p=P.find(x=>x.codigo===$('ep').value);if(!p)return;const [w,h]=$('et').value.split('x').map(Number);
+ $('ec').options[0].disabled=!(p.barras&&EAN.encode(p.barras));$('ec').options[1].disabled=!EAN.interno(p.codigo);
+ if($('ec').options[$('ec').selectedIndex].disabled){const o=[...$('ec').options].find(x=>!x.disabled);if(o)$('ec').value=o.value}
+ $('lb').style.zoom=2;$('lb').innerHTML=labelHTML(p,w,h,$('epc').checked);
+ $('eh').textContent=codEtq(p)?'Código na etiqueta: '+codEtq(p)+($('ec').value==='int'?' (interno: o PDV e o leitor reconhecem pelo código do produto)':''):'Este produto não tem código de barras cadastrado e o código não é numérico.'}
+let impCb=null;function impPick(el){document.querySelectorAll('#imp-list div').forEach(d=>d.classList.remove('sel'));el.classList.add('sel')}
+function impOk(){const s=document.querySelector('#imp-list .sel');const q=Math.max(1,Math.min(200,parseInt($('imp-qt').value)||1));$('eq').value=q;fecha('o-imp');if(impCb&&s)impCb(s.dataset.p)}
+function imprimeEtq(){const p=P.find(x=>x.codigo===$('ep').value);if(!p||!codEtq(p)){alert('Escolha um produto com código de barras ou código numérico.');return}
+ impCb=pr=>{const [w,h]=$('et').value.split('x').map(Number),q=Math.min(200,Math.max(1,parseInt($('eq').value)||1));
+  $('print').innerHTML='<div class="sheet">'+Array.from({length:q},()=>labelHTML(p,w,h,$('epc').checked)).join('')+'</div>';window.print()};abre('o-imp');$('imp-qt').value=$('eq').value;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('o-ask').classList.contains('on'))ask('cancel');else if($('o-imp').classList.contains('on'))fecha('o-imp');else if($('o-calc').classList.contains('on'))fechaCalc();else fecha('o-etq')}});
+setSnap();
+if(S){$('us').textContent='Usuário: '+S.nome+' ('+S.nivel+')';if(!pode){['c','bar','d','u','pr','bs','bd'].forEach(i=>$(i).disabled=true);$('m').textContent='Somente ADMIN ou GERENTE cadastram produtos.'}load();setInterval(load,5000)}
+</script></body></html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>MERCADO MIRANDA</title><link rel="icon" type="image/png" href="/favicon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{height:100%;margin:0;background:#f4f8fe;color:#0a2a5e;font:19px/1.6 Consolas,"Courier New",monospace}#w{max-width:920px;margin:0 auto;padding:6vh 26px}#lg{height:68px;background:#fff;border:1px solid #cfe0f6;border-radius:6px;padding:4px 12px;margin-bottom:22px}
+.h{font-size:27px;color:#0b3f8f;font-weight:700;margin-bottom:10px}.ok{color:#1a8a3a;font-weight:700}.l{min-height:1.6em}.cur{display:inline-block;width:11px;height:1.1em;background:#1d4f9c;vertical-align:text-bottom;margin-left:2px;animation:b 1s steps(2) infinite}@keyframes b{50%{opacity:0}}#skip{position:fixed;bottom:14px;right:18px;font-size:12px;opacity:.6;color:#4a6a9c}</style></head><body>
+<div id="w"><img id="lg" src="/rmc-logo.png" alt="MERCADO MIRANDA"><div id="t"></div></div><div id="skip">Pressione qualquer tecla para pular</div>
+<script>
+const q=new URLSearchParams(location.search);let nx=q.get('next')||'/';if(!/^\/[A-Za-z0-9_.\/?=&%#-]*$/.test(nx))nx='/';
+const LINES=[['BEM VINDO A MERCADO MIRANDA!','h',250],['*Carregando Cupons Fiscais, Orçamentos e NF-e....','',200],['Concluído!','ok',450],['*NF-e Sefaz'],['*Cupom Fiscal'],['*Orçamentos'],['*TEF E PINPAD'],['*Ordem de serviço'],['*Contas á receber'],['*Consulta de produtos'],['*Cadastramento de produtos'],['*Cadastramento de Clientes'],['*Funcionários'],['*Agente de comunicação TEF'],['*QRCODE Pix integrado']];
+const T=document.getElementById('t');let fim=false,podePular=false;
+function seguir(){if(fim)return;fim=true;try{sessionStorage['rmc_boot:'+nx.split('?')[0].split('#')[0]]='1'}catch{}location.replace(nx)}
+setTimeout(()=>podePular=true,700);['keydown','click','touchstart'].forEach(e=>addEventListener(e,()=>{if(podePular)seguir()}));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{for(const[t,c,p]of LINES){if(fim)return;const d=document.createElement('div');d.className='l '+(c||'');T.appendChild(d);const cur=document.createElement('span');cur.className='cur';
+  for(let i=0;i<t.length;i++){if(fim)return;d.textContent=t.slice(0,i+1);d.appendChild(cur);await sleep(t[i]==='.'?110:11)}
+  cur.remove();await sleep(p||130)}
+ await sleep(900);seguir()})();
+</script></body></html>

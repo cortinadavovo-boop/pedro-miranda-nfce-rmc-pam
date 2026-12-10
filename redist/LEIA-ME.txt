@@ -1,0 +1,5 @@
+INSTALADOR OFFLINE (opcional)
+Coloque aqui o instalador do Node.js 22 ou superior (LTS, Windows 64 bits, .msi) com o nome EXATO:
+  node-x64.msi
+Se o arquivo existir ao compilar, o instalador leva o Node.js junto e nao precisa de internet para ele.
+(O ADB ainda e instalado pelo winget; sem internet, instale o Platform-Tools manualmente.)

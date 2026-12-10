@@ -1,0 +1,702 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>NFC-e RMC</title><script>(function(){var k="rmc_boot:"+location.pathname;if(!sessionStorage[k]){window.__BOOTWAIT=true;location.replace("/boot.html?next="+encodeURIComponent(location.pathname+location.search+location.hash))}})()</script><link rel="icon" type="image/png" href="/favicon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px "Segoe UI",Arial,sans-serif;background:#0b3f8f;color:#0a2a5e;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+button{font:inherit;padding:8px 14px;border:1px solid #1d4f9c;border-radius:4px;background:linear-gradient(#4f93e3,#1c58b0);color:#fff;cursor:pointer}button.sec{background:linear-gradient(#fff,#d5e3f5);color:#0a2a5e}button:disabled{opacity:.5;cursor:not-allowed}
+input,select{font:inherit;padding:6px;border:1px solid #7aa0d4;border-radius:3px;width:100%}
+.win{background:linear-gradient(#e9f2fd,#cfe0f6);border:1px solid #1d4f9c;border-radius:6px;box-shadow:0 8px 30px #0008}.title{background:linear-gradient(#5b9be0,#1f5fb8);color:#fff;padding:6px 10px;border-radius:5px 5px 0 0;font-weight:600}.pad{padding:16px}
+#login{height:100vh;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,#8a5a2b 0 60px,#6f4721 60px 64px),#6f4721}#login img{width:200px;display:block;margin:0 auto 6px}h1{font-size:18px;text-align:center;margin:0 0 12px}
+#bar{display:none;background:linear-gradient(#10357a,#081f4d);color:#fff;align-items:center;gap:2px;padding:0 10px;height:38px;border-bottom:2px solid #2f7be5;position:relative;z-index:20}
+#bar .brand{font-weight:800;font-style:italic;margin-right:14px;font-size:16px}.m{position:relative}.m>span{display:block;padding:9px 12px;cursor:pointer}.m:hover>span,.m.open>span{background:#2a5fb8}
+.dd{display:none;position:absolute;top:100%;left:0;min-width:200px;background:#f4f8fe;color:#0a2a5e;border:1px solid #1d4f9c;box-shadow:0 6px 16px #0006}.m.open .dd{display:block}.dd div{padding:8px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:20px}.dd div:hover{background:#2f7be5;color:#fff}.dd i{opacity:.6;font-style:normal;font-size:12px}
+#bar .r{margin-left:auto;font-size:12.5px;text-align:right}
+.scr{display:none;flex:1;min-height:0}
+#home{flex-direction:column;background:radial-gradient(circle at 20% 0,#2f7be5,#0b3f8f 60%,#071f4d)}#home .hd{display:flex;align-items:center;gap:30px;padding:20px 40px}#home .hd img{width:230px}#home .hd h2{margin:0;color:#fff;font:italic 800 46px Arial;text-shadow:0 2px 6px #0007}#home .hd p{margin:0;color:#dbe9ff;font:italic 20px Arial}
+.tiles{display:flex;gap:18px;padding:10px 40px;flex-wrap:wrap}.tile{flex:1;min-width:230px;background:linear-gradient(#f1f7ff,#c7dcf5);border:2px solid #1d4f9c;border-radius:8px;padding:22px 12px;text-align:center;cursor:pointer;box-shadow:0 4px 12px #0006;color:#0a2a5e}
+.tile:hover{background:linear-gradient(#fff,#b9d4f5);transform:translateY(-2px)}.tile.off{opacity:.5;cursor:not-allowed}.tile .ic{font-size:64px;line-height:1.1}.tile b{display:block;font-size:22px;margin:6px 0 10px}.tile button{width:80%}
+.hf{margin-top:auto;display:flex;justify-content:space-between;padding:10px 40px;background:#071f4d;color:#cfe0f8;font-size:13px}
+#vendas{padding:10px;gap:10px;flex-direction:row}.col{flex:1.35;display:flex;flex-direction:column;gap:8px;min-width:0}
+.entry{display:flex;gap:8px;align-items:end;background:linear-gradient(#e9f2fd,#cfe0f6);border:1px solid #1d4f9c;padding:8px;border-radius:4px}.entry label{font-size:12px;font-weight:600;display:block}
+#pend{background:#0b2f6b;color:#7dff7d;padding:6px 10px;border-radius:3px;font-weight:700;display:none;white-space:nowrap}
+.grid{flex:1;background:#fff;border:1px solid #1d4f9c;overflow:auto}table{width:100%;border-collapse:collapse}th{background:#dbe8f9;text-align:left;padding:6px;position:sticky;top:0}td{padding:5px 6px;border-bottom:1px solid #e3ebf7}tr.sel td{background:#2f7be5;color:#fff}td input{width:60px;padding:2px}.num{text-align:right}
+.totais{display:flex;gap:8px}.totais>div{flex:1;background:#e9f2fd;border:1px solid #1d4f9c;padding:6px 10px;border-radius:4px}.totais .g{flex:1.4;background:#0b2f6b;color:#fff}.totais b{display:block;font-size:20px}.totais .g b{font-size:28px}
+.foot{display:flex;gap:6px}.foot button{flex:1;padding:12px 4px;background:linear-gradient(#2f6fc9,#0b3f8f)}
+.cp{width:380px;display:flex;flex-direction:column;min-height:0}.cp h3{margin:0 0 6px;color:#fff;font-size:14px}.paper{flex:1;overflow:auto;background:#fffef8;border:1px solid #bbb;box-shadow:0 4px 14px #0007;padding:14px 10px}
+pre.t{margin:0;font:12px/1.25 "Courier New",Consolas,monospace;color:#111;white-space:pre}
+.cad{flex-direction:row;padding:10px;gap:10px}.cad .lst{flex:1.2;display:flex;flex-direction:column;gap:6px;min-width:0}.cad .frm{flex:1;overflow:auto}.cad .frm label{display:block;margin-top:8px;font-weight:600;font-size:13px}.cad .lst .grid tr{cursor:pointer}
+.ov{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:50}.ov.on{display:flex}.ov .win{width:min(520px,94vw);max-height:84vh;display:flex;flex-direction:column}
+.list{overflow:auto;max-height:46vh;background:#fff;border:1px solid #9bb7de}.list tr{cursor:pointer}.row{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}.big{font-size:26px;font-weight:700;text-align:center;margin:8px 0}
+#o-prev{background:#5a6270;flex-direction:column;align-items:stretch;z-index:60}#o-prev.on{display:flex}.tb{background:linear-gradient(#f4f8fe,#cfe0f6);padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #1d4f9c}.tb span{font-size:13px}.sheet{flex:1;overflow:auto;display:flex;justify-content:center;padding:20px}.sheet .paper{flex:none;height:max-content;padding:18px 14px;border:0}
+.pr{display:grid;grid-template-columns:180px 1fr;gap:8px;align-items:center;margin:7px 0}.pr label{font-weight:700;font-size:13px}.pr small{color:#4a6a9c}.gt{font-size:24px;color:#0b3f8f}.pl{display:flex;justify-content:space-between;background:#fff;border:1px solid #9bb7de;padding:5px 8px;margin:3px 0}.pl a{color:#b00020;cursor:pointer;margin-left:10px}#perr{color:#b00020;min-height:20px;font-weight:600}#pinfo{font-weight:700;color:#0b3f8f}
+.vp{position:relative}#livre{position:absolute;inset:0;background:#fffef6;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;font:800 76px "Segoe UI",Arial,sans-serif;color:#1f5fb8;letter-spacing:5px;text-shadow:0 3px 6px #0003;text-align:center}#livre small{font:600 18px "Segoe UI",Arial;color:#4a6a9c;letter-spacing:1px;margin-top:10px;text-shadow:none}
+@keyframes b{to{margin-left:60%}}
+#home{flex-direction:column;background:radial-gradient(circle at 50% 40%,#2f7be5,#0b3f8f 70%,#071f4d)}
+.mods{display:flex;gap:10px;padding:12px 16px;overflow-x:auto;background:linear-gradient(#10357a,#081f4d);border-bottom:2px solid #2f7be5;flex:none}
+.mod{flex:1 0 auto;min-width:148px;background:linear-gradient(#f1f7ff,#c7dcf5);border:2px solid #1d4f9c;border-radius:8px;padding:10px 12px;text-align:center;cursor:pointer;color:#0a2a5e;font-weight:700;box-shadow:0 3px 8px #0006}
+.mod:hover{background:linear-gradient(#fff,#b9d4f5)}.mod .ic{display:block;font-size:34px;line-height:1.1}.mod.off{opacity:.5;cursor:not-allowed}
+.foto{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:18px}.foto img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 8px 30px #000a}
+.banner{background:linear-gradient(#232b3a,#0c1018);color:#fff;border:2px solid #4a5a78;border-radius:10px;font:600 34px/1.2 "Segoe UI",Arial,sans-serif;padding:10px 18px;min-height:62px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 12px #000a}
+.vp{flex:1;min-height:0;display:flex;flex-direction:column;background:#fffef6;border:3px solid #9cc0ee;border-radius:8px;padding:6px 12px;font:14px "Courier New",monospace;color:#111;overflow:hidden}
+.vh{display:flex;justify-content:space-between;border-bottom:1px dashed #333;padding-bottom:4px}.vt{text-align:center;font-weight:700;font-size:18px;font-family:"Times New Roman",serif;margin-top:4px}
+.vc{display:grid;grid-template-columns:70px 150px 1fr}.vc2{display:flex;justify-content:space-between;padding-left:70px}#itens{flex:1;overflow:auto;border-bottom:3px solid #2f4fd0;margin-top:2px}
+.it{padding:2px 0;cursor:pointer}.it.sel{background:#cfe3ff}.l1{display:grid;grid-template-columns:70px 150px 1fr}.l2{display:flex;justify-content:space-between;padding-left:70px;color:#2146c9}
+.boxes{display:flex;gap:10px;align-items:stretch}.bx,.bt{border:2px solid #2f5fa8;border-radius:8px;background:linear-gradient(#8fb4e6,#4a78bd);color:#fff;padding:6px 10px;text-align:center;box-shadow:inset 0 0 8px #fff6}.bx{min-width:90px}.bt{flex:1}.bx small,.bt small{display:block;font-weight:700;color:#dce9fb}.bx b{font-size:26px}.bt b{font-size:40px;text-shadow:0 2px 3px #0005}.bx input{width:80px;padding:2px}
+.paper{background:#f4f3d2!important}.sheet .paper{background:#eef1c8!important}
+@media print{@page{size:80mm auto;margin:3mm}body>*:not(#print){display:none!important}#print{display:block!important}}#print{display:none;font:11px/1.25 "Courier New",monospace;white-space:pre;color:#000}
+
+/* ===== TEMA AZUL-ESCURO (sem branco) ===== */
+body{background:#04132f;color:#e6efff}
+button.sec{background:linear-gradient(#1b4a96,#0e3a85);color:#fff;border-color:#2f6fd0}
+input,select,textarea{background:#06193f;color:#fff;border:1px solid #2f6fd0}input::placeholder{color:#7f9bc9}select option{background:#06193f;color:#fff}
+input:focus,select:focus{outline:2px solid #4f93e3}
+.win{background:linear-gradient(#0c2a62,#071f4d);color:#e6efff;border-color:#2f6fd0}.title{background:linear-gradient(#1d4f9c,#0e3a85)}
+.dd{background:#071f4d;color:#e6efff;border-color:#2f6fd0}.dd div:hover{background:#2f7be5}
+.mod{background:linear-gradient(#123a82,#0a2a63);border-color:#2f6fd0;color:#fff}.mod:hover{background:linear-gradient(#1d4f9c,#123a82)}
+#home{background:radial-gradient(circle at 50% 40%,#123a82,#071f4d 70%,#04132f)}.mods{background:linear-gradient(#0a2a63,#071f4d)}
+#vendas,.cad{background:#04132f}
+.entry{background:linear-gradient(#0c2a62,#071f4d);border-color:#2f6fd0}
+.grid{background:#06193f;border-color:#2f6fd0;color:#e6efff}th{background:#0e3a85;color:#fff}td{border-bottom:1px solid #12306b}tr.sel td{background:#2f7be5;color:#fff}
+.totais>div{background:#0a2a63;border-color:#2f6fd0;color:#e6efff}
+.banner{background:linear-gradient(#0e3a85,#071f4d);border-color:#2f6fd0}
+.vp{background:#06193f;border-color:#2f6fd0;color:#e6efff}.vh{border-bottom-color:#2f6fd0}.it.sel{background:#1d4f9c}.l2{color:#7fb2ff}#itens{border-bottom-color:#2f7be5}.vt{color:#fff}
+.bx,.bt{background:linear-gradient(#1d4f9c,#0e3a85);border-color:#2f6fd0;color:#fff}
+.paper{background:#06193f;border-color:#2f6fd0;color:#cfe0ff;box-shadow:0 4px 14px #000a}pre.t{color:#cfe0ff}.cp h3{color:#cfe0ff}
+#livre{background:#06193f;color:#4f93e3;text-shadow:0 3px 8px #000a}#livre small{color:#9db8e0}
+.list{background:#06193f;border-color:#2f6fd0}
+.pl{background:#06193f;border-color:#2f6fd0}.gt,#pinfo{color:#7fb2ff}.pr small{color:#9db8e0}.pl a,#perr,#perr2{color:#ff8a8a}
+#o-prev{background:#020a1d}.tb{background:linear-gradient(#0c2a62,#071f4d);border-bottom-color:#2f6fd0;color:#fff}
+.hf,#bar{color:#e6efff}
+.cd1{font:700 26px "Segoe UI",Arial;margin:12px 0 2px}.cd2{font:800 52px "Segoe UI",Arial;color:#7fb2ff}.cd3{opacity:.85;margin-bottom:4px}
+.srvbox{background:#06193f;border:1px solid #2f6fd0;border-radius:5px;padding:10px;font:700 22px "Courier New",monospace;color:#7fb2ff;word-break:break-all}
+.paper,.sheet .paper{background:#06193f!important;color:#cfe0ff}
+
+/* ===== Janelas estilo Windows 7 ===== */
+.w7{display:inline-flex;border:1px solid #3d5a69;border-top:0;border-radius:0 0 7px 7px;overflow:hidden;box-shadow:0 1px 3px #0008,inset 0 0 0 1px #ffffff55;height:21px;flex:none}
+.w7 button{all:unset;box-sizing:border-box;width:28px;height:21px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:linear-gradient(#e4eef2 0,#b7cdd6 45%,#97b3bf 50%,#bcd3dd 100%);border-right:1px solid #4a6a79}
+.w7 button:hover{background:linear-gradient(#f4fbfe,#cfe3ec 45%,#a9c8d6 50%,#d6eaf3)}.w7 button.off{opacity:.55;cursor:default;pointer-events:none}
+.w7 .x{width:46px;border-right:0;background:linear-gradient(#e9a898 0,#d4553b 45%,#c1351b 50%,#d9715a 100%)}.w7 .x:hover{background:linear-gradient(#f6b9a9,#e8664a 45%,#d6402a 50%,#ee8a74)}
+.w7 i{display:block;pointer-events:none;font-style:normal}.w7 .mn{width:10px;height:4px;background:#fff;border:1px solid #3d5a69;border-radius:1px;margin-top:7px}.w7 .mx{width:11px;height:9px;border:1px solid #3d5a69;box-shadow:inset 0 0 0 1px #fff;border-top:3px solid #fff;outline:1px solid #3d5a69;outline-offset:-4px;box-sizing:border-box}
+.w7 .cl{font:700 13px/1 Arial;color:#fff;text-shadow:0 0 2px #3a0a00,0 0 3px #3a0a00}
+.title.w7t{display:flex;justify-content:space-between;align-items:flex-start;padding:0 0 0 10px;height:30px;line-height:30px}
+#fsc{display:none;align-self:flex-start;margin-left:12px;margin-right:-10px}body.fs #fsc{display:inline-flex}
+/* ===== Abas da janela F9 ===== */
+.tabs{display:flex;gap:2px;padding:6px 8px 0;background:linear-gradient(#0e3a85,#0a2a63);border-bottom:2px solid #2f7be5}
+.tab{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:7px 7px 0 0;cursor:pointer;background:#0b2f6b;color:#bcd2f5;font-weight:700;border:1px solid #2f6fd0;border-bottom:0;user-select:none}.tab.on{background:#123a82;color:#fff;box-shadow:inset 0 3px 0 #4f93e3}
+.tabp{display:none}.tabp.on{display:block}
+.cards{display:inline-block;position:relative;width:28px;height:19px}.cards b{position:absolute;width:20px;height:13px;border-radius:3px;border:1px solid #dbe8ff}.cards b:after{content:"";position:absolute;left:0;right:0;top:3px;height:3px;background:#0b2a5a}.cards b:nth-child(1){left:0;top:5px;background:linear-gradient(#37c0e0,#1a7aa0)}.cards b:nth-child(2){left:7px;top:0;background:linear-gradient(#5aa0ff,#1c58b0)}
+.ibadge{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#4f93e3;color:#fff;font:italic 800 13px Georgia;align-items:center;justify-content:center}
+.infot{width:100%;border-collapse:collapse}.infot td{padding:7px 10px;border-bottom:1px solid #12306b}.infot td:first-child{color:#9db8e0;width:42%}.infot td:last-child{font-weight:700;text-align:right}.infot tr.g td{font-size:22px;color:#7fb2ff}
+/* ===== Pix na janela de pagamento ===== */
+.pixgen{text-align:center;padding:16px;color:#cfe0ff;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}.sp2{width:22px;height:22px;border:3px solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:r2 1s linear infinite}@keyframes r2{to{transform:rotate(360deg)}}
+.pixwin{margin-top:10px;border-radius:7px;overflow:hidden;border:2px solid #d32f2f;background:#fff;box-shadow:0 4px 14px #000a}.pixwin .t2{background:linear-gradient(#e53935,#8e0000);color:#fff;font-weight:800;text-align:center;padding:7px;letter-spacing:.5px}.pixwin .bd{display:flex;flex-direction:column;align-items:center;padding:10px;color:#333;font-size:12px}
+
+.addb{width:100%;margin-top:8px;padding:12px;font:800 15px "Segoe UI",Arial;letter-spacing:.6px;color:#fff;background:linear-gradient(#4f93e3,#1c58b0);border:1px solid #7fb2ff;border-radius:6px;cursor:pointer}.addb:hover{background:linear-gradient(#6aa8f2,#2a6cc4)}.addb:disabled{opacity:.45;cursor:not-allowed}
+#parcbox{margin-top:8px;border:1px solid #2f6fd0;border-radius:6px;background:#06193f;overflow:hidden}.parch{background:#0e3a85;padding:7px 10px;font-weight:800}.parcl{max-height:150px;overflow:auto}.parco{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid #12306b;cursor:pointer}.parco:hover{background:#0c2a62}.parco span{flex:1;font-weight:700}.parco small{opacity:.75}#parcbox .row{padding:0 10px 8px}
+
+.qrf{text-align:center;margin-top:10px}.qrf svg{background:#fff}.qrl{font:10px "Courier New",monospace;margin-top:4px;opacity:.85}
+@media print{#print pre,#print pre.t{color:#000!important;margin:0;font:11px/1.25 "Courier New",monospace;white-space:pre}#print .qrf{margin-top:3mm}#print .qrf svg{width:34mm;height:34mm}#print .qrl{color:#000}}
+
+/* ===== Tela inicial e abertura em tema BRANCO ===== */
+#home{background:radial-gradient(circle at 50% 40%,#ffffff,#e9f2fd 70%,#cfe0f6)!important}
+.mods{background:linear-gradient(#ffffff,#dbe8f9)!important;border-bottom-color:#7fb2ff!important}
+.mod{background:linear-gradient(#ffffff,#d5e6fb)!important;color:#0a2a5e!important;border-color:#1d4f9c!important}
+.mod:hover{background:linear-gradient(#ffffff,#bcd5f3)!important}
+#home .hf{background:#dbe8f9!important;color:#0a2a5e!important}
+
+/* ===== Janela F9 no canto esquerdo, ícones de pagamento, vendas em grade ===== */
+#o-pag{align-items:flex-start;justify-content:flex-start;padding:70px 0 0 24px}
+#o-pag .win{max-height:calc(100vh - 80px);overflow:auto}
+.vcomp{display:flex;justify-content:space-between;align-items:center;background:#0b2f6b;border:1px solid #2f6fd0;border-radius:6px;padding:8px 12px;margin-bottom:10px;color:#cfe0ff;font-weight:700}.vcomp b{font-size:22px;color:#fff}
+.picons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pico{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:2px solid #2f6fd0;border-radius:8px;background:#06193f;color:#e6efff;font-weight:700;font-size:13px;cursor:pointer;user-select:none}
+.pico img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;padding:4px}.pico:hover{background:#0c2a62}.pico.on{border-color:#7fb2ff;box-shadow:0 0 0 2px #7fb2ff}
+.rh,.rw{display:grid;grid-template-columns:90px 1fr 90px 120px 130px;gap:6px;padding:6px 8px;align-items:center}
+.rh{background:#0e3a85;color:#fff;font-weight:800;border-bottom:2px solid #2f7be5}.rw{border-bottom:1px solid #12306b;cursor:pointer;color:#e6efff}.rw.sel{background:#1d4f9c}
+.num{text-align:right}
+.icm{width:44px;height:44px;object-fit:contain;display:block;margin:0 auto}
+
+.rodape{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
+.rodape button{font:800 14px "Segoe UI",Arial;padding:11px 16px;border-radius:7px;color:#fff;cursor:pointer;border:1px solid}
+.bt-ok{background:linear-gradient(#2ecc71,#14813a)!important;border-color:#7dff9a!important}
+.bt-roxo{background:linear-gradient(#a85bd6,#6a1fa0)!important;border-color:#d7a6ff!important}
+.bt-x{background:linear-gradient(#ff5a5a,#b00020)!important;border-color:#ffb3b3!important}
+.rodape button:disabled{opacity:.45;cursor:not-allowed}
+#o-pag .win,#o-pag .title,#o-pag .tabs,#o-pag .tab,#o-pag button,#o-pag input,#o-pag select{border-radius:0!important}
+#o-pag .win{background:#ffffff!important;color:#0a2a5e!important}
+#plist{display:none!important}
+
+.pr:has(#pforma){display:none}
+/* ===== Janela de pagamento: tema CLARO ===== */
+#o-pag .win{background:#fff!important;color:#0a2a5e!important;border-color:#1d4f9c!important}
+#o-pag .title{background:linear-gradient(#5b9be0,#1f5fb8)!important}
+#o-pag .tabs{background:#e9f2fd!important;border-bottom-color:#1d4f9c!important}
+#o-pag .tab{background:#dbe8f9!important;color:#0a2a5e!important;border-color:#7aa0d4!important}#o-pag .tab.on{background:#fff!important;color:#0b3f8f!important;box-shadow:inset 0 3px 0 #1f5fb8!important}
+#o-pag .infot td{border-bottom-color:#dbe8f9!important;color:#0a2a5e}#o-pag .infot td:first-child{color:#4a6a9c!important}#o-pag .infot tr.g td{color:#0b3f8f!important}
+#o-pag .vcomp{background:#e9f2fd!important;border-color:#7aa0d4!important;color:#0a2a5e!important}#o-pag .vcomp b{color:#0b3f8f!important}
+#o-pag .pico{background:#fff!important;border-color:#7aa0d4!important;color:#0a2a5e!important}#o-pag .pico:hover{background:#eef5ff!important}#o-pag .pico.on{border-color:#1d4f9c!important;box-shadow:0 0 0 2px #1d4f9c!important}
+#o-pag .pr label{color:#0a2a5e!important}#o-pag .pr small{color:#4a6a9c!important}#o-pag .gt,#o-pag #pinfo{color:#0b3f8f!important}
+#o-pag input{background:#fff!important;color:#0a2a5e!important;border-color:#7aa0d4!important}
+#o-pag .setaP{font-size:26px;font-weight:800;color:#0b3f8f;padding:0 14px;cursor:pointer;line-height:1;align-self:center;user-select:none}#o-pag .setaP:hover{color:#1f5fb8}
+/* ===== Busca em tela cheia (produto e cliente), tema BRANCO ===== */
+#fsrch{position:fixed;inset:0;background:#fff;color:#0a2a5e;z-index:400;display:none;flex-direction:column;padding:18px 24px;font:15px "Segoe UI",Arial,sans-serif}#fsrch.on{display:flex}
+#fsrch h2{margin:0 0 10px;color:#0b3f8f}#fsrch input{font:inherit;font-size:20px;padding:12px;border:2px solid #1d4f9c;border-radius:6px;background:#fff;color:#0a2a5e}
+#fsrch .lst{flex:1;overflow:auto;border:1px solid #9bb7de;margin-top:12px}#fsrch table{width:100%;border-collapse:collapse}#fsrch th{background:#dbe8f9;text-align:left;padding:8px;position:sticky;top:0}#fsrch td{padding:9px 8px;border-bottom:1px solid #e3ebf7;cursor:pointer}#fsrch tr.sel td{background:#2f7be5;color:#fff}
+#fsrch .hint{font-size:13px;color:#4a6a9c;margin-top:8px}
+
+/* Janela de impressão estilo Windows */
+.wprn{width:min(430px,94vw);background:#f0f0f0;border:1px solid #0a4a9e;box-shadow:0 10px 30px #000a;font:14px "Segoe UI",Arial,sans-serif;color:#000}
+.wprn .wt{background:linear-gradient(#1a6fd6,#0c4fb0);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font-size:15px}.wprn .wx{cursor:pointer;padding:0 6px;font-size:16px}
+.wprn .wb{display:flex;gap:14px;padding:14px 14px 8px;align-items:flex-start}.wprn .wico{font-size:52px;line-height:1}
+.wprn .wlist{flex:1;background:#fff;border:1px solid #7a7a7a;min-height:150px}.wprn .wlist div{padding:6px 10px;cursor:pointer;font-size:15px}.wprn .wlist div.sel{background:#0a64d2;color:#fff}
+.wprn .wq{padding:8px 14px;display:flex;align-items:center;gap:10px;border-top:1px solid #d0d0d0}.wprn .wq input{width:70px;padding:4px;border:1px solid #7a7a7a}
+.wprn .wf{display:flex;justify-content:flex-end;gap:10px;padding:10px 14px;background:#e6e6e6;border-top:1px solid #d0d0d0}.wprn .wf button{min-width:96px;padding:6px 12px;border:1px solid #707070;background:linear-gradient(#f6f6f6,#dcdcdc);cursor:pointer;font:inherit}.wprn .wf button.wok{border:2px solid #0a64d2}
+.wprn input{background:#fff!important;color:#000!important}
+
+/* ===== Tema BRANCO em todos os módulos (fora do PDV). O PDV (classe body.pdv) continua escuro. ===== */
+body:not(.pdv){background:#f4f8fe!important;color:#0a2a5e!important}
+body:not(.pdv) #bar{background:linear-gradient(#ffffff,#dbe8f9)!important;color:#0a2a5e!important;border-bottom:2px solid #7fb2ff!important}
+body:not(.pdv) #bar .brand,body:not(.pdv) #bar .r,body:not(.pdv) #bar .m>span{color:#0a2a5e!important}
+body:not(.pdv) #bar .m:hover>span,body:not(.pdv) #bar .m.open>span{background:#dbe8f9!important}
+body:not(.pdv) .dd{background:#ffffff!important;color:#0a2a5e!important;border-color:#7fb2ff!important;box-shadow:0 6px 16px #0003!important}
+body:not(.pdv) .dd div{color:#0a2a5e!important}body:not(.pdv) .dd div:hover{background:#2f7be5!important;color:#fff!important}
+body:not(.pdv) .win{background:#ffffff!important;color:#0a2a5e!important;border-color:#1d4f9c!important}
+body:not(.pdv) .title{background:linear-gradient(#5b9be0,#1f5fb8)!important;color:#fff!important}
+body:not(.pdv) .scr,body:not(.pdv) .cad,body:not(.pdv) #pedidos,body:not(.pdv) #ctl{background:#f4f8fe!important;color:#0a2a5e!important}
+body:not(.pdv) #home{background:radial-gradient(circle at 50% 40%,#ffffff,#e9f2fd 70%,#cfe0f6)!important}
+body:not(.pdv) .mods{background:linear-gradient(#ffffff,#dbe8f9)!important;border-bottom-color:#7fb2ff!important}
+body:not(.pdv) .mod{background:linear-gradient(#ffffff,#d5e6fb)!important;color:#0a2a5e!important;border-color:#1d4f9c!important}
+body:not(.pdv) .hf{background:#dbe8f9!important;color:#0a2a5e!important}
+body:not(.pdv) input,body:not(.pdv) select,body:not(.pdv) textarea{background:#ffffff!important;color:#0a2a5e!important;border:1px solid #7aa0d4!important}
+body:not(.pdv) input::placeholder{color:#7a90b8!important}
+body:not(.pdv) .grid,body:not(.pdv) .lst,body:not(.pdv) .list{background:#ffffff!important;border-color:#9bb7de!important;color:#0a2a5e!important}
+body:not(.pdv) th{background:#dbe8f9!important;color:#0a2a5e!important;border-bottom:1px solid #9bb7de!important}
+body:not(.pdv) td{border-bottom:1px solid #e3ebf7!important;color:#0a2a5e!important}
+body:not(.pdv) tr.sel td{background:#2f7be5!important;color:#fff!important}
+body:not(.pdv) button{background:linear-gradient(#4f93e3,#1c58b0);color:#fff;border-color:#1d4f9c}
+body:not(.pdv) button.sec{background:linear-gradient(#ffffff,#d5e3f5)!important;color:#0a2a5e!important;border-color:#7f9cc9!important}
+body:not(.pdv) .big,body:not(.pdv) .gt{color:#0b3f8f!important}
+body:not(.pdv) .pl,body:not(.pdv) .vcomp{background:#ffffff!important;color:#0a2a5e!important;border-color:#9bb7de!important}
+body:not(.pdv) .srvbox,body:not(.pdv) .cd3{background:#ffffff!important;color:#0a2a5e!important;border-color:#9bb7de!important}
+body:not(.pdv) #livre{background:#f4f8fe!important;color:#1d4f9c!important}
+
+.wprn{width:min(430px,94vw);background:#f0f0f0;border:1px solid #0a4a9e;box-shadow:0 10px 30px #000a;font:14px "Segoe UI",Arial,sans-serif;color:#000}
+.wprn .wt{background:linear-gradient(#1a6fd6,#0c4fb0);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:6px 8px;font-size:15px}
+.wprn .wtc{display:flex;gap:2px;align-items:center}.wprn .wtc span{display:inline-block;width:30px;height:22px;line-height:22px;text-align:center;font-size:14px;cursor:pointer}.wprn .wtc span:hover{background:#2f7be5}.wprn .wtc span.wxx:hover{background:#e81123}
+.wprn .wb{display:flex;gap:14px;padding:14px 14px 8px;align-items:flex-start}.wprn .wico{font-size:52px;line-height:1}
+.wprn .wlist{flex:1;background:#fff;border:1px solid #7a7a7a;min-height:150px}.wprn .wlist div{padding:6px 10px;cursor:pointer;font-size:15px;color:#000}.wprn .wlist div.sel{background:#0a64d2;color:#fff}
+.wprn .wq{padding:8px 14px;display:flex;align-items:center;gap:10px;border-top:1px solid #d0d0d0}.wprn .wq input{width:70px;padding:4px;border:1px solid #7a7a7a;background:#fff;color:#000}
+.wprn .wf{display:flex;justify-content:flex-end;gap:10px;padding:10px 14px;background:#e6e6e6;border-top:1px solid #d0d0d0}.wprn .wf button{min-width:96px;padding:6px 12px;border:1px solid #707070;background:linear-gradient(#f6f6f6,#dcdcdc);color:#000;cursor:pointer;font:inherit}.wprn .wf button.wok{border:2px solid #0a64d2}
+.cd1{color:#0a2a5e;font:800 30px "Segoe UI",Arial;margin-top:14px}.cd2{color:#ffd400;font:900 64px "Segoe UI",Arial;-webkit-text-stroke:2px #0a2a5e;text-shadow:0 3px 0 #0a2a5e}.cd3{color:#1d4f9c;font-weight:700}
+#o-cons .win{background:linear-gradient(#e8f2ff,#9cc3f2 70%,#6fa6e8)!important;color:#0a2a5e!important;border:2px solid #1d4f9c!important;border-radius:0!important}
+#o-cons .title{background:linear-gradient(#5b9be0,#1f5fb8)!important;color:#fff!important;border-radius:0!important}
+#o-cons input{background:#fff!important;color:#0a2a5e!important;border:2px solid #1d4f9c!important;font:700 22px "Segoe UI",Arial!important;border-radius:0!important}
+#o-cons .hintc{color:#cfe0ff;font-size:13px;margin-top:8px}
+#o-cupons .win{background:#ffffff!important;color:#0a2a5e!important;border:2px solid #1d4f9c!important;border-radius:0!important;width:min(760px,96vw)}
+#o-cupons table{width:100%;border-collapse:collapse;background:#fff;color:#0a2a5e}#o-cupons th{background:#dbe8f9;padding:6px;text-align:left}#o-cupons td{padding:6px;border-bottom:1px solid #e3ebf7;cursor:pointer}#o-cupons tr.sel td{background:#2f7be5;color:#fff}
+#o-pag button,#o-pag input,#o-pag select{border-radius:0!important}
+
+/* Janelas do PDV: tema CLARO (todas as caixas de diálogo que abrem dentro do PDV) */
+body.pdv .ov .win{background:#ffffff!important;color:#0a2a5e!important;border:1px solid #1d4f9c!important;border-radius:0!important}
+body.pdv .ov .title{background:linear-gradient(#5b9be0,#1f5fb8)!important;color:#fff!important;border-radius:0!important}
+body.pdv .ov input,body.pdv .ov select,body.pdv .ov textarea{background:#fff!important;color:#0a2a5e!important;border:1px solid #7aa0d4!important;border-radius:0!important}
+body.pdv .ov button,body.pdv .ov .bt-ok,body.pdv .ov .bt-roxo,body.pdv .ov .bt-x{border-radius:0!important}
+body.pdv .ov .pad,body.pdv .ov .dp{color:#0a2a5e}
+body.pdv .ov table,body.pdv .ov .list{background:#fff!important;color:#0a2a5e!important}
+body.pdv .ov th{background:#dbe8f9!important;color:#0a2a5e!important}
+body.pdv .ov td{color:#0a2a5e!important;border-bottom:1px solid #e3ebf7!important}
+body.pdv .ov tr.sel td{background:#2f7be5!important;color:#fff!important}
+body.pdv .ov .big,body.pdv .ov .gt,body.pdv .ov .pl,body.pdv .ov .vcomp{color:#0b3f8f!important;background:#fff!important}
+body.pdv .ov .pr label,body.pdv .ov label,body.pdv .ov .infot td{color:#0a2a5e!important}
+body.pdv .ov .infot td:first-child{color:#4a6a9c!important}
+body.pdv .ov .tabs{background:#e9f2fd!important}body.pdv .ov .tab{background:#dbe8f9!important;color:#0a2a5e!important}body.pdv .ov .tab.on{background:#fff!important;color:#0b3f8f!important}
+#o-cons .win,#o-cupons .win{border-radius:0!important}
+
+/* ===== Consulta de produto: janela em TELA CHEIA, fecha só pelo X (estilo Windows 10) ===== */
+#o-cons{padding:0!important;align-items:stretch!important;justify-content:stretch!important;background:none!important}
+#o-cons .cwin{width:100vw;height:100vh;display:flex;flex-direction:column;background:linear-gradient(120deg,#cfe6ff 0%,#7fb6f2 45%,#2f7be5 100%);border:0}
+#o-cons .cwt{display:flex;align-items:center;height:36px;background:linear-gradient(#2d6fe0,#0b3f9c);color:#fff;font:600 15px "Segoe UI",Arial;flex:none}
+#o-cons .cwi{width:26px;height:26px;margin:0 8px 0 10px;background:#27c255;color:#fff;font:800 18px Arial;display:flex;align-items:center;justify-content:center;border-radius:3px}
+#o-cons .cwt span:nth-child(2){flex:1}
+#o-cons .cwx{width:46px;height:36px;display:flex;align-items:center;justify-content:center;font:700 16px Arial;color:#fff;cursor:pointer;background:transparent}
+#o-cons .cwx:hover{background:#e81123}
+#o-cons .cwb{flex:1;display:flex;padding:22px 26px;min-height:0}
+#o-cons .cwl{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+#o-cons .cwq{display:flex;align-items:center;gap:12px;font:700 20px "Segoe UI",Arial;color:#0a2a5e}
+#o-cons .cwq input{flex:0 0 520px;background:#0b1d4a!important;color:#fff!important;border:2px solid #ffffff!important;font:700 22px "Segoe UI",Arial!important;padding:10px;border-radius:0!important}
+#o-cons #cres{padding:6px 0}
+#o-cons .cd1{color:#0a2a5e;font:800 44px "Segoe UI",Arial;text-shadow:0 2px 0 #ffffff99;margin:10px 0 4px}
+#o-cons .cd3{color:#0a2a5e;font:700 18px "Segoe UI",Arial}
+#o-cons .cd2{display:inline-block;margin-top:18px;background:linear-gradient(#5b9be0,#2f7be5);border:2px solid #0b3f9c;padding:14px 28px;color:#ffe600;font:900 84px "Segoe UI",Arial;text-shadow:0 3px 0 #0a2a5e,0 0 6px #000a}
+#o-cons .cwlist{max-height:50vh;overflow:auto;background:#fff;border:1px solid #1d4f9c;margin-top:6px}
+#o-cons .cwlist table{width:100%;border-collapse:collapse;color:#0a2a5e}#o-cons .cwlist td{padding:7px 10px;border-bottom:1px solid #e3ebf7;cursor:pointer}#o-cons .cwlist tr.sel td{background:#2f7be5;color:#fff}
+#o-cons .cwf{flex:none;height:30px;background:#0b3f9c;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font:600 14px "Segoe UI",Arial}
+/* ===== Visualização do cupom: janela separada, com X do Windows ===== */
+#o-prev{background:rgba(0,0,0,.45)!important}
+#o-prev .tb{background:linear-gradient(#2d6fe0,#0b3f9c)!important;color:#fff!important;border-bottom:0!important}
+#o-prev .tb b,#o-prev .tb span{color:#fff}
+#o-prev .tb .cwx{color:#fff;font-size:16px;width:46px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:auto}
+#o-prev .tb .cwx:hover{background:#e81123}
+#o-prev .sheet{background:#ffffff}
+#o-prev .paper{background:#fffdf2!important;color:#111!important;border:1px solid #bbb!important;box-shadow:0 4px 14px #0006!important}
+#o-prev pre.t,#o-prev #pv{color:#111!important}
+</style></head><body>
+<div id="bar"><span class="brand" id="brand">NFC-e RMC</span>
+<div class="m"><span>Arquivo</span><div class="dd"><div data-m="main orc" onclick="show('home')">Tela inicial</div><div onclick="toggleFS()">Tela cheia</div><div data-m="main" onclick="logout()">Sair</div><div onclick="pedeSair()">Fechar o sistema</div></div></div>
+<div class="m" data-m="main"><span>Cadastros</span><div class="dd"><div onclick="show('clientes')">Clientes</div><div onclick="show('usuarios')">Usuários</div></div></div>
+<div class="m"><span>Vendas</span><div class="dd"><div data-m="main" onclick="show('pedidos')">Nova NFC-e</div><div data-m="main" onclick="show('vendas')">Emitir Cupom Fiscal</div><div data-m="orc" onclick="show('vendas')">Vender</div><div onclick="show('vendas');abrirProd()">Produtos</div><div onclick="show('vendas');abrirCons()">Consulta de Produto</div><div id="mi-imp" onclick="show('vendas');impUltima()">Imprimir cupom</div><div onclick="show('vendas');abrirPag()">Pagamento</div><div onclick="show('vendas');limpar()">Cancelar venda</div></div></div>
+<div class="m" data-m="orc"><span>Controle</span><div class="dd"><div onclick="abrirControle('abertas')">Vendas em aberto</div><div onclick="abrirControle('feitas')">Vendas feitas</div></div></div>
+<div class="m"><span>Ajuda</span><div class="dd"><div data-m="main" onclick="abreSrv()">Servidor do PinPad TEF</div><div data-m="main" onclick="abreLeitor()">Leitor de código de barras</div><div onclick="abrir('o-sobre')">Sobre</div></div></div>
+<div class="r"><div id="lt"></div><div id="uinfo"></div><div id="rel"></div></div><div class="w7" id="fsc"><button title="Sair da tela cheia" onclick="sairFS()"><i class="mn"></i></button><button title="Tela cheia" onclick="toggleFS()"><i class="mx"></i></button><button class="x" title="Fechar o sistema" onclick="pedeSair()"><i class="cl">✕</i></button></div></div>
+
+<div class="scr" id="home"><div class="mods">
+<div class="mod" data-m="orc" onclick="show('vendas')"><img class="icm" src="/icones/nfce.png" alt="">Vender</div>
+<div class="mod" data-m="orc" onclick="abrirControle('abertas')"><img class="icm" src="/icones/nfce.png" alt="">Controle de vendas em aberto</div>
+<div class="mod" data-m="orc" onclick="abrirControle('feitas')"><img class="icm" src="/icones/nfce.png" alt="">Controle de vendas feitas</div>
+
+
+
+
+
+
+
+</div>
+<div class="foto"><img src="/rmc-foto.jpg" alt="MERCADO MIRANDA - Preparando você para o futuro!"></div>
+<div class="hf"><span id="hf-u"></span><span>MERCADO MIRANDA · CEP 76620-000</span></div></div>
+
+<div class="scr" id="vendas"><div class="col">
+<div class="banner" id="bn">AGUARDANDO PRODUTO</div>
+<div class="entry"><div style="flex:2"><label>Produto (código ou nome) — use 3* para quantidade</label><input id="cod" placeholder="Ex.: 001  |  3* e ENTER  |  3*mouse" onkeydown="if(event.key=='Enter'){event.preventDefault();event.stopPropagation();entra()}"></div><span id="pend"></span>
+<div style="flex:none;width:128px"><label>Cliente</label><div style="display:flex;gap:4px"><input id="clin" inputmode="numeric" placeholder="" onkeydown="if(event.key=='Enter'){event.preventDefault();event.stopPropagation();cliEnter()}"><button class="sec" title="Clientes cadastrados" onclick="abrirCliPick()" style="padding:6px 9px">🔍</button></div></div>
+<div style="flex:1.6"><label>Nome do cliente</label><input id="clinome" value="CONSUMIDOR FINAL" style="font-weight:800;font-size:16px;text-align:center;color:#9db8e0" onchange="cliNomeEdit()" onkeydown="if(event.key=='Enter'){event.preventDefault();event.stopPropagation();cliNomeEdit();goProd()}"></div><datalist id="dl-cli"></datalist></div>
+<div class="vp"><div class="vh"><span id="vd"></span><span>Nº: <b id="vn">EM ANDAMENTO</b></span></div><div id="livre">CAIXA LIVRE<small>Passe o código de barras ou digite o produto</small></div><div class="vt">VENDA</div>
+<div class="rh"><span>Código</span><span>Descrição</span><span>Qtd</span><span class="num">Valor Unit.</span><span class="num">Valor Total</span></div><div id="itens"></div></div>
+<div class="boxes"><div class="bx"><small>ITENS</small><b id="qi">0</b></div><div class="bt"><small>TOTAL DOS PRODUTOS</small><b id="tot">R$ 0,00</b></div><div class="bx"><small>SUBTOTAL</small><b id="sub" style="font-size:16px">R$ 0,00</b><small>DESCONTO R$</small><input id="desc" value="0" oninput="render()" onkeydown="if(event.key=='Enter')$('cod').focus()"></div></div>
+<div id="msg" style="color:#fff;min-height:18px;font-size:13px"></div>
+</div>
+<div class="cp"><h3>CUPOM FISCAL — pré-visualização</h3><div class="paper"><pre class="t" id="cupom"></pre></div></div></div>
+
+<div class="scr cad" id="ctl"><div class="lst" style="flex:1"><div class="win" style="padding:8px;display:flex;gap:8px;align-items:center"><b id="ctl-t" style="flex:none;font-size:17px"></b><input id="ctl-q" placeholder="Pesquisar por número ou cliente" oninput="ctlFiltra()"><button class="sec" onclick="show('home')">Voltar</button><button id="ctl-b" onclick="ctlAcao()"></button></div>
+<div class="grid"><table><thead><tr><th>Nº</th><th>Data e hora</th><th>Cliente</th><th class="num">Total</th><th>Situação</th></tr></thead><tbody id="ctl-l"></tbody></table></div><div id="ctl-h" style="font-size:13px;opacity:.85"></div></div></div>
+<div class="scr" id="pedidos" style="flex-direction:column;padding:12px;gap:10px;background:#04132f">
+<div class="win" style="padding:10px;display:flex;gap:10px;align-items:center"><b style="font-size:18px">Nova NFC-e</b><span style="flex:1"></span><button onclick="novaNFCe()">Incluir (F2)</button><button class="sec" onclick="show('home')">Voltar</button></div>
+<div class="grid" style="flex:1"><table><thead><tr><th>Nº</th><th>Data e hora</th><th>Cliente</th><th>Tipo</th><th>Status</th><th class="num">Total</th></tr></thead><tbody id="pd-l"></tbody></table></div>
+<div style="font-size:13px;opacity:.85">F2 incluir · ENTER ou duplo clique abre uma NFC-e em aberto · ESC volta</div></div>
+<div class="scr cad" id="clientes"><div class="lst"><div class="win pad" style="padding:8px"><input id="cq" placeholder="Pesquisar por nome, CPF/CNPJ ou telefone" oninput="loadCli()"></div>
+<div class="grid"><table><thead><tr><th>Nome</th><th>CPF/CNPJ</th><th>Telefone</th></tr></thead><tbody id="cl"></tbody></table></div></div>
+<div class="frm win"><div class="title" id="ct">Novo cliente</div><div class="pad"><input type="hidden" id="cid">
+<label>Nome *</label><input id="cn"><label>CPF / CNPJ</label><input id="cd"><label>Telefone</label><input id="ct2"><label>E-mail</label><input id="ce"><label>Endereço</label><input id="ca">
+<div id="cmsg" style="min-height:20px;margin-top:8px;color:#b00"></div><div class="row" style="justify-content:flex-start"><button onclick="novoCli()" class="sec">Novo</button><button onclick="saveCli()">Salvar</button><button onclick="delCli()" class="sec">Excluir</button></div></div></div></div>
+
+<div class="scr cad" id="usuarios"><div class="lst"><div class="grid"><table><thead><tr><th>Usuário</th><th>Nível de acesso</th></tr></thead><tbody id="ul"></tbody></table></div></div>
+<div class="frm win"><div class="title" id="ut">Novo usuário</div><div class="pad"><input type="hidden" id="uid">
+<label>Nome *</label><input id="un"><label>Senha <small id="us-h"></small></label><input id="us" type="password"><label>Nível de acesso</label><select id="ul2"><option>ADMIN</option><option>GERENTE</option><option>CAIXA</option></select>
+<div id="umsg" style="min-height:20px;margin-top:8px;color:#b00"></div><div class="row" style="justify-content:flex-start"><button onclick="novoUsr()" class="sec">Novo</button><button onclick="saveUsr()">Salvar</button><button onclick="delUsr()" class="sec">Excluir</button></div></div></div></div>
+
+<div class="ov" id="o-prod"><div class="win"><div class="title">Produtos (ENTER seleciona, ESC fecha) — dica: 3* + produto</div><div class="pad"><input id="q" placeholder="Código ou nome (3*nome = 3 unidades)" oninput="filtra()"><div id="qtag" style="color:#7dff9a;font-weight:700;min-height:20px"></div><div class="list"><table id="lp"></table></div></div></div></div>
+<div class="ov" id="o-cupons" style="z-index:70"><div class="win"><div class="title">Cupons fiscais emitidos (ENTER ou clique reimprime · ESC fecha)</div><div class="pad"><div class="lst" style="max-height:60vh"><table><thead><tr><th>Nº</th><th>Data e hora</th><th>Cliente</th><th>Pagamento</th><th style="text-align:right">Total</th></tr></thead><tbody id="cp-l"></tbody></table></div></div></div></div>
+<div class="ov" id="o-cons"><div class="cwin"><div class="cwt"><span class="cwi">$</span><span>Consulta de produto</span><span class="cwx" title="Fechar" onclick="consFecha()">✕</span></div>
+<div class="cwb"><div class="cwl"><div class="cwq"><b>Produto:</b><input id="cons_q" placeholder="Código, código de barras ou nome" autocomplete="off" oninput="consFiltra()"></div>
+<div id="cres"></div><div class="cwlist"><table id="cl2"></table></div></div></div>
+<div class="cwf"><span>F8 - Cupons emitidos</span><span>ENTER seleciona · ↑ ↓ navega</span></div></div></div>
+<div class="ov" id="o-pag"><div class="win" style="width:min(520px,96vw)"><div class="title w7t"><span>Finalizar venda</span><div class="w7"><button class="off"><i class="mn"></i></button><button class="off"><i class="mx"></i></button><button class="x" title="Fechar" onclick="fecha('o-pag');pixHide()"><i class="cl">✕</i></button></div></div>
+<div class="tabs"><div class="tab on" id="tab-info" onclick="pgTab('info')"><span class="ibadge">i</span> Informações</div><div class="tab" id="tab-pag" onclick="pgTab('pag')"><span class="cards"><b></b><b></b></span> Pagamento</div><span class="setaP" onclick="pgTab('pag')" title="Ir para Pagamento">›</span></div>
+<div class="pad tabp on" id="pg-info"><table class="infot">
+<tr><td>Nº da venda</td><td id="in-num">—</td></tr><tr><td>Data e hora</td><td id="in-dt"></td></tr><tr><td>Operador</td><td id="in-op"></td></tr><tr><td>Nível de acesso</td><td id="in-nv"></td></tr><tr><td>Caixa</td><td id="in-cx">001</td></tr>
+<tr><td>Cliente</td><td id="in-cli"></td></tr><tr><td>CPF/CNPJ</td><td id="in-doc"></td></tr><tr><td>Itens</td><td id="in-it"></td></tr><tr><td>Subtotal</td><td id="in-sub"></td></tr><tr><td>Desconto</td><td id="in-dsc"></td></tr><tr class="g"><td>TOTAL</td><td id="in-tot"></td></tr></table>
+<div class="row" style="justify-content:flex-start;align-items:center"><label style="font-weight:700">Nome do cliente (opcional):</label><input id="pcli-nome" placeholder="CONSUMIDOR NÃO IDENTIFICADO." style="flex:1;text-transform:uppercase"></div>
+<div class="row"><button class="bt-x" onclick="fecha('o-pag');pixHide()">CANCELAR OPERAÇÃO</button><button id="pbtn1" class="bt-ok" onclick="pgTab('pag')">CONTINUAR ▸</button></div></div>
+<div class="pad tabp" id="pg-pag">
+<div class="vcomp"><span>(VALOR DA COMPRA)</span><b id="vcomp">R$ 0,00</b></div>
+<div class="picons">
+<div class="pico" data-f="DINHEIRO" onclick="pgIcone('DINHEIRO')"><img src="/icones/dinheiro.png" alt=""><span>Dinheiro</span></div>
+<div class="pico" data-f="PIX" onclick="pgIcone('PIX')"><img src="/icones/pix.png" alt=""><span>Pix</span></div>
+<div class="pico" data-f="DÉBITO" onclick="pgIcone('DÉBITO')"><img src="/icones/debito.png" alt=""><span>Débito</span></div>
+<div class="pico" data-f="CRÉDITO" onclick="pgIcone('CRÉDITO')"><img src="/icones/credito.png" alt=""><span>Crédito</span></div>
+<div class="pico" data-f="PROMISSÓRIA" onclick="pgIcone('PROMISSÓRIA')"><img src="/icones/promissoria.png" alt=""><span>Promissória</span></div>
+<div class="pico" data-f="CHEQUE" onclick="pgIcone('CHEQUE')"><img src="/icones/cheque.png" alt=""><span>Cheque</span></div>
+</div>
+<div class="pr"><label>FORMA DE PAGAMENTO:</label><select id="pforma" onkeydown="pgKey(event)" onchange="pgForma()"><option>DINHEIRO</option><option>CRÉDITO</option><option>DÉBITO</option><option>PIX</option><option>PROMISSÓRIA</option><option>CHEQUE</option></select></div>
+<div class="pr"><label>DESCONTO (%):</label><div><input id="pdesc" inputmode="decimal" onkeydown="pgKey(event)" oninput="pgCalc()"><small id="pdr"></small></div></div>
+<div class="pr"><label>SUBTOTAL:</label><b id="psub"></b></div>
+<div class="pr"><label>TOTAL:</label><b id="ptot" class="gt"></b></div>
+<div class="pr"><label>RECEBIDO:</label><input id="prec" inputmode="decimal" oninput="this.dataset.t=1;pgCalc()" onkeydown="pgRecKey(event)"></div>
+<div id="parcbox" style="display:none"></div>
+<div id="plist"></div><div id="pinfo"></div><div id="perr"></div><div id="pixbox" style="display:none"></div>
+<div class="rodape"><button id="padd" class="bt-roxo" onclick="addClick()">➕ ADICIONAR PGT.</button><button id="pfin" class="bt-ok" onclick="finalizar()">✅ FINALIZAR</button><button class="bt-x" onclick="cancelarVenda()">❌ CANCELAR VENDA</button><button class="bt-x" onclick="fecha('o-pag');pixHide()">❌ CANCELAR OPERAÇÃO</button></div></div></div></div>
+<div class="ov" id="o-prom"><div class="win" style="width:440px"><div class="title">Promissória — cliente</div><div class="pad">
+<div style="font-weight:700;margin-bottom:8px">Informe o cliente para lançar a promissória na conta!</div>
+<div class="pr" style="grid-template-columns:110px 1fr"><label>Cliente:</label><input id="pcli" list="dl-cli" autocomplete="off" onkeydown="promKey(event,'pvenc')"></div>
+<div class="pr" style="grid-template-columns:110px 1fr"><label>Vencimento:</label><input id="pvenc" type="date" onkeydown="promKey(event,'pok')"></div>
+<div id="perr2" style="color:#b00020;min-height:20px;font-weight:600"></div>
+<div class="row"><button id="pok" onclick="promOk()">Confirmar</button><button class="sec" onclick="promCancel()">Cancelar</button></div></div></div></div>
+<div class="ov" id="o-imp"><div class="wprn"><div class="wt"><span>🖨 Em qual impressora imprimir?</span><span class="wtc"><span>—</span><span>☐</span><span class="wxx" onclick="fecha('o-imp');limpar()">✕</span></span></div><div class="wb"><div class="wico">🖨</div><div class="wlist" id="imp-list"><div class="sel" data-p="Epson L4150 (Rede)" onclick="impPick(this)">Epson L4150 (Rede)</div><div data-p="Epson L3250 (USB)" onclick="impPick(this)">Epson L3250 (USB)</div><div data-p="PANTUM PT-D160 (Rede)" onclick="impPick(this)">PANTUM PT-D160 (Rede)</div><div data-p="HP LaserJet Pro P1102 (Servidor)" onclick="impPick(this)">HP LaserJet Pro P1102 (Servidor)</div><div data-p="Microsoft Print to PDF" onclick="impPick(this)">Microsoft Print to PDF</div><div data-p="Fax" onclick="impPick(this)">Fax</div></div></div><div class="wq">Quantidade de cópias: <input id="imp-q" type="number" min="1" max="9" value="1"></div><div class="wf"><button class="wok" onclick="impOkVenda()">Imprimir</button><button onclick="fecha('o-imp');limpar()">Cancelar</button></div></div></div>
+<div class="ov" id="o-pixc" style="z-index:70"><div class="win" style="width:min(390px,95vw);border:2px solid #d32f2f"><div class="title w7t" style="background:linear-gradient(#e53935,#8e0000)"><span id="pixc-h">PIX</span><div class="w7"><button class="off"><i class="mn"></i></button><button class="off"><i class="mx"></i></button><button class="x" title="Cancelar" onclick="pixCancel()"><i class="cl">✕</i></button></div></div><div class="pad" style="text-align:center"><div id="pixc-gen" class="pixgen"><span class="sp2"></span>INICIANDO A OPERAÇÃO DE PAGAMENTO.</div><div id="pixc-body" style="display:none"><div id="pixc-qr" style="display:inline-block;background:#fff;padding:8px;border-radius:6px"></div><div id="pixc-t" style="font-weight:700;margin-top:10px;min-height:22px"></div></div><div class="row" style="justify-content:center"><button class="sec" onclick="pixCancel()">Cancelar</button></div></div></div></div>
+<div class="ov" id="o-via" style="z-index:300"><div class="win" style="width:min(420px,95vw);border:2px solid #2ecc71"><div class="title" style="background:linear-gradient(#2ecc71,#14813a);color:#fff">✅ Pagamento confirmado</div><div class="pad" style="text-align:center"><div class="big" style="font-size:20px;margin:10px 0 16px">IMPRIMIR VIA DO CLIENTE?</div><div class="row" style="justify-content:center"><button class="bt-ok" id="via-sim" onclick="viaRes(true)">SIM</button><button class="bt-x" onclick="viaRes(false)">NÃO</button></div></div></div></div>
+<div id="fsrch"><h2 id="fs-t"></h2><input id="fs-q" autocomplete="off"><div class="lst"><table><thead id="fs-h"></thead><tbody id="fs-b"></tbody></table></div><div class="hint">↑ ↓ escolher · ENTER selecionar · ESC cancelar</div></div>
+<div class="ov" id="o-pedido" style="align-items:flex-start;padding-top:40px"><div class="win" style="width:min(640px,96vw);background:#fff!important;color:#0a2a5e!important;border-color:#1d4f9c!important">
+<div class="title">Nova NFC-e</div><div class="pad" style="color:#0a2a5e">
+<div class="pr" style="grid-template-columns:150px 1fr 150px 1fr"><label>Número:</label><input id="pd-num" readonly style="background:#eef5ff!important;color:#0a2a5e!important"><label>Data de emissão:</label><input id="pd-data" readonly style="background:#eef5ff!important;color:#0a2a5e!important"></div>
+<div class="pr" style="grid-template-columns:150px 1fr"><label>Tipo do pedido:</label><select id="pd-tipo" style="background:#fff!important;color:#0a2a5e!important"><option>Venda</option><option>Venda consignada</option><option>Devolução</option></select></div>
+<div class="pr" style="grid-template-columns:150px 1fr"><label>Cliente:</label><div style="display:flex;gap:6px"><input id="pd-cli" placeholder="0" style="width:110px;background:#fff!important;color:#0a2a5e!important"><button class="sec" onclick="pdPick()">🔍</button><input id="pd-cnome" value="CONSUMIDOR FINAL" style="flex:1;font-weight:800;background:#fff!important;color:#0a2a5e!important"></div></div>
+<div class="pr" style="grid-template-columns:150px 1fr"><label>Atendimento:</label><select id="pd-atend" style="background:#fff!important;color:#0a2a5e!important"><option>Presencial/Balcão</option><option>Tele entrega</option></select></div>
+<div class="pr" style="grid-template-columns:150px 1fr"><label>Vendedor:</label><select id="pd-vend" style="background:#fff!important;color:#0a2a5e!important"></select></div>
+<div class="pr" style="grid-template-columns:150px 1fr"><label>Observação:</label><input id="pd-obs" maxlength="300" style="background:#fff!important;color:#0a2a5e!important"></div>
+<div id="pd-err" style="color:#b00020;min-height:20px;font-weight:600"></div>
+<div class="row"><button id="pd-ok" onclick="pdContinuar()">Continuar para produtos (ENTER)</button><button class="sec" onclick="fecha('o-pedido')">Cancelar</button></div></div></div></div>
+<div class="ov" id="o-sair"><div class="win" style="width:380px"><div class="title w7t"><span>Fechar o sistema</span><div class="w7"><button class="off"><i class="mn"></i></button><button class="off"><i class="mx"></i></button><button class="x" title="Fechar" onclick="fecha('o-sair')"><i class="cl">✕</i></button></div></div><div class="pad" style="text-align:center"><div class="big" style="font-size:20px">Deseja fechar o NFC-e RMC?</div><div class="row" style="justify-content:center"><button onclick="sairSistema()">Sim</button><button class="sec" onclick="fecha('o-sair')">Não</button></div></div></div></div>
+<div class="ov" id="o-clipick"><div class="win" style="width:min(580px,95vw)"><div class="title w7t"><span>Clientes cadastrados</span><div class="w7"><button class="off"><i class="mn"></i></button><button class="off"><i class="mx"></i></button><button class="x" title="Fechar" onclick="fecha('o-clipick')"><i class="cl">✕</i></button></div></div><div class="pad"><input id="cpq" placeholder="Pesquisar por número, nome ou CPF/CNPJ" autocomplete="off" oninput="cpFiltra()"><div class="list" style="margin-top:8px"><table id="cpl"></table></div><div class="row"><button class="sec" onclick="fecha('o-clipick');$('cod').focus()">Fechar</button></div></div></div></div>
+<div class="ov" id="o-prev"><div class="tb"><b>Cupom Fiscal - Visualização</b><span id="pv-i"></span><span>Papel: Bobina 80 mm</span><span>Página 1 de 1</span><span style="flex:1"></span><button class="sec" onclick="zoom(-1)">Zoom −</button><button class="sec" onclick="zoom(1)">Zoom +</button><button onclick="imprimirAgora()">🖨 Imprimir</button><span class="cwx" title="Fechar" onclick="fechaPrev()">✕</span></div><div class="sheet"><div class="paper"><pre class="t" id="pv" style="font-size:13px"></pre><div id="pvqr"></div></div></div></div>
+<div class="ov" id="o-tef" style="z-index:70"><div class="win" style="width:min(440px,95vw)"><div class="title w7t"><span id="tef-h">Pagamento com cartão (DEMONSTRAÇÃO)</span><div class="w7"><button class="off"><i class="mn"></i></button><button class="off"><i class="mx"></i></button><button class="x" title="Cancelar" onclick="cartaoCancel()"><i class="cl">✕</i></button></div></div><div class="pad"><div class="big" id="tef-t" style="font-size:20px;min-height:56px"></div><div style="height:14px;border:1px solid #2f6fd0;background:#06193f"><div style="height:100%;width:40%;background:#2f7be5;animation:b 1.2s infinite alternate"></div></div><div class="row" style="justify-content:center"><button class="sec" onclick="cartaoCancel()">Cancelar</button></div></div></div></div>
+<div class="ov" id="o-err"><div class="win" style="width:420px"><div class="title">Erro na Comunicação TEF</div><div class="pad"><b>NÃO FOI POSSÍVEL DETECTAR PINPAD TEF, SE TIVER DÚVIDAS, CONSULTE AGENTE DE COMUNICAÇÃO TEF.</b><div class="big">ERRO -30</div><div class="row" style="justify-content:center"><button onclick="fecha('o-err')">OK</button></div></div></div></div>
+<div class="ov" id="o-srv"><div class="win" style="width:min(540px,95vw)"><div class="title">Servidor do PinPad TEF</div><div class="pad">
+<div style="font-size:13px;margin-bottom:6px">Na tela do PinPad, toque em <b>⚙ IP do RMC</b> e digite este <b>IP</b>:</div>
+<div id="sa" class="srvbox"></div>
+<div style="font-size:13px;margin:10px 0 4px">e, no site do PinPad (link próprio), esta <b>chave</b>:</div><div id="sk" class="srvbox" style="font-size:34px;letter-spacing:8px;text-align:center"></div>
+<div style="margin-top:10px;font-weight:700">Situação do PinPad: <span id="ss">…</span></div>
+<div id="sh" style="font-size:12.5px;margin-top:8px;opacity:.9"></div>
+<div class="row"><button class="sec" onclick="copia('sa')">Copiar endereço</button><button class="sec" onclick="copia('sk')">Copiar chave</button><button onclick="fechaSrv()">Fechar</button></div></div></div></div>
+<div class="ov" id="o-leitor"><div class="win" style="width:520px"><div class="title">Leitor de código de barras (pela rede)</div><div class="pad">
+<div style="font-weight:700;margin-bottom:6px">Chave do leitor: <span id="lk" style="font-size:26px;letter-spacing:4px;color:#0b3f8f"></span></div>
+<div style="margin-bottom:6px">Endereço do NFC-e para colocar no site do leitor:</div><div id="lu" style="font:13px/1.6 'Courier New',monospace;background:#fff;border:1px solid #9bb7de;padding:8px;word-break:break-all"></div>
+<div style="margin-top:8px;font-size:13px">Ou abra direto no celular (mesmo Wi-Fi): <b>leitor.html</b> nos endereços acima. A porta 3443 (HTTPS) é a usada pelo site separado. <span id="lh"></span></div>
+<div class="row"><button onclick="window.open('/leitor.html')">Abrir leitor neste computador</button><button class="sec" onclick="fecha('o-leitor')">Fechar</button></div></div></div></div>
+<div class="ov" id="o-sobre"><div class="win" style="width:380px"><div class="title">Sobre</div><div class="pad" style="text-align:center"><img src="/rmc-logo.png" style="width:180px"><p><b>NFC-e RMC</b> — Sistema de Automação Comercial<br>MERCADO MIRANDA<br>Cupom sem valor fiscal (DEMONSTRAÇÃO).</p><button onclick="fecha('o-sobre')">OK</button></div></div></div>
+<div id="print"></div>
+<script src="/qr.js"></script><script src="/autoriza.js"></script>
+<script>
+if(window.__BOOTWAIT)throw new Error("boot");
+const $=id=>document.getElementById(id),N2=n=>Number(n).toFixed(2).replace('.',','),R=n=>'R$ '+N2(n);
+const MODE=window.APP_MODE||'main',SEP=MODE!=='main',STORE=SEP?sessionStorage:localStorage,LOGIN=SEP?'/login.html?reauth=1&next='+location.pathname:'/login.html';
+let S=null;try{S=JSON.parse(STORE.rmc_user||'null')}catch{}if(!S||!S.token)S=null;
+let prods=[],itens=[],sel=0,pend=1,lista=[],pi=0,ultima=null,clientes=[],cli={nome:'CONSUMIDOR FINAL',doc:''},tela='';
+const fecha=i=>$(i).classList.remove('on'),abrir=i=>$(i).classList.add('on'),esp=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(url,method='GET',body,extra){const r=await fetch(url,{method,headers:{'Content-Type':'application/json','x-token':S?S.token:'',...(extra||{})},body:body?JSON.stringify(body):undefined});if(r.status===401){logout();throw new Error('sessão expirada')}return r}
+function bip(){try{if(window.rmc)window.rmc.beep()}catch{}} // som do Windows: só na janela nativa (Electron)
+/* ---------- login / navegação ---------- */
+function logout(){STORE.removeItem('rmc_user');location.reload()}
+async function iniciar(){$('bar').style.display='flex';$('uinfo').textContent='Usuário: '+S.nome+' ('+S.nivel+') · Caixa 001';$('hf-u').textContent='Usuário: '+S.nome+' · Nível: '+S.nivel;
+ if($('tl-usr'))$('tl-usr').classList.toggle('off',S.nivel!=='ADMIN');prods=await(await fetch('/api/produtos')).json();await loadClientesLista();
+ ultima=null;show(MODE==='cupom'||location.hash==='#vendas'?'vendas':'home')}
+let abertoId=null,ctlTipo='abertas',ctlL=[],ctlV=[],ctlI=0;
+function applyMode(){document.querySelectorAll('[data-m]').forEach(e=>{if(!e.dataset.m.split(' ').includes(MODE))e.remove()});
+ const B={main:'NFC-e RMC',orc:'Orçamentos — Mercado Miranda',cupom:'Cupom Fiscal — Mercado Miranda'};$('brand').textContent=B[MODE];document.title=B[MODE];
+ if(MODE==='orc'){$('mi-imp').textContent='Imprimir orçamento';document.querySelector('.cp h3').textContent='ORÇAMENTO — pré-visualização'}}
+function show(t){if(MODE==='orc'&&tela==='vendas'&&t!=='vendas'&&itens.length){salvarAberta().then(()=>_show(t));return}_show(t)}
+async function salvarAberta(){const id=abertoId,b={pedido:pedidoAtual,orcamento:true,cliente:cli.nome,cliente_id:cli.id||null,cpf:cli.doc,operador:S.nome,desconto:dsc(),itens:itens.map(i=>({codigo:i.codigo,descricao:i.descricao,qtd:i.qtd,preco:i.preco,unidade:i.unidade}))};
+ try{const r=await api(id?'/api/vendas/'+id:'/api/vendas',id?'PUT':'POST',b);if(!r.ok){alert((await r.json()).erro||'Não foi possível salvar a venda em aberto.');return}}catch{return}limpar()}
+async function abrirControle(t){if(MODE==='orc'&&tela==='vendas'&&itens.length)await salvarAberta();ctlTipo=t;ctlI=0;_show('ctl');$('ctl-t').textContent=t==='abertas'?'Controle de vendas em aberto':'Controle de vendas feitas';$('ctl-b').textContent=t==='abertas'?'Abrir venda':'Imprimir';$('ctl-q').value='';await ctlCarrega()}
+async function ctlCarrega(){try{ctlL=await(await api('/api/vendas?tipo='+ctlTipo)).json()}catch{ctlL=[]}ctlFiltra()}
+function ctlFiltra(){const q=$('ctl-q').value.trim().toLowerCase();ctlV=ctlL.filter(v=>!q||String(v.id).padStart(6,'0').includes(q)||(v.cliente||'').toLowerCase().includes(q));ctlI=Math.min(ctlI,Math.max(0,ctlV.length-1));ctlDraw()}
+function ctlDraw(){$('ctl-l').innerHTML=ctlV.map((v,i)=>`<tr class="${i==ctlI?'sel':''}" onclick="ctlI=${i};ctlDraw()" ondblclick="ctlAcao()"><td>${String(v.id).padStart(6,'0')}</td><td>${new Date(v.data).toLocaleString('pt-BR')}</td><td>${v.cliente}</td><td class="num">${R(v.total)}</td><td>${ctlTipo==='abertas'?'EM ABERTO':v.pagamento+(v.situacao==='EM ABERTO'?' · EM ABERTO':'')}</td></tr>`).join('')||'<tr><td colspan=5>Nenhuma venda.</td></tr>';$('ctl-h').textContent=ctlTipo==='abertas'?'Clique duas vezes na venda para abrir o Vender e concluir.':'Clique duas vezes para imprimir novamente.'}
+async function ctlAcao(){const v=ctlV[ctlI];if(!v)return;if(ctlTipo==='abertas')await abrirVendaAberta(v.id);else{await carregaUltima(v.id);abrir('o-imp')}}
+async function abrirVendaAberta(id){const d=await(await fetch('/api/vendas/'+id)).json(),v=d.venda;itens=d.itens.map(i=>({codigo:i.codigo,descricao:i.descricao,preco:i.preco,unidade:i.unidade||'UN',qtd:i.qtd}));sel=0;const c=clientes.find(x=>x.nome===v.cliente);
+ _show('vendas');setCliente(c||null);$('desc').value=String(v.desconto||0);abertoId=id;render();msg('Venda em aberto '+String(id).padStart(6,'0')+' carregada.')}
+let pedidoAtual=null,pdL=[],pdI=0,pdCli=null;
+async function pdCarrega(){try{pdL=await(await api('/api/vendas?tipo=pedidos')).json()}catch{pdL=[]}pdI=Math.min(pdI,Math.max(0,pdL.length-1));pdDraw()}
+function pdDraw(){$('pd-l').innerHTML=pdL.map((v,i)=>`<tr class="${i==pdI?'sel':''}" onclick="pdI=${i};pdDraw()" ondblclick="pdAbrir(${i})"><td>${String(v.id).padStart(6,'0')}</td><td>${new Date(v.data).toLocaleString('pt-BR')}</td><td>${v.cliente}</td><td>${v.tipo_pedido||''}</td><td>${v.status_pedido||''}</td><td class="num">${R(v.total)}</td></tr>`).join('')||'<tr><td colspan=6>Nenhuma NFC-e.</td></tr>'}
+async function novaNFCe(){let n='—';try{n=String((await(await fetch('/api/vendas/proximo')).json()).numero).padStart(6,'0')}catch{}
+ $('pd-num').value=n;$('pd-data').value=new Date().toLocaleString('pt-BR');$('pd-tipo').value='Venda';$('pd-atend').value='Presencial/Balcão';$('pd-obs').value='';$('pd-err').textContent='';
+ pdCli=null;$('pd-cli').value='';$('pd-cnome').value='CONSUMIDOR FINAL';
+ try{const us=await(await api('/api/usuarios/lista')).json();$('pd-vend').innerHTML=us.map(u=>`<option value="${u.nome}">${u.nome} (${u.nivel})</option>`).join('');$('pd-vend').value=S.nome}catch{}
+ abrir('o-pedido');$('pd-tipo').focus()}
+async function pdPick(){await loadClientesLista();const c=await fsearch({titulo:'Pesquisar cliente',items:clientes,cols:CCOLS,match:CMATCH});if(c){pdCli=c;$('pd-cli').value=String(c.id);$('pd-cnome').value=c.nome;$('pd-atend').focus()}}
+async function pdCliEnter(){const v=$('pd-cli').value.trim();
+ if(v===''||v==='0'){pdCli=null;$('pd-cli').value=v;$('pd-cnome').value='CONSUMIDOR FINAL';return}
+ const c=clientes.find(x=>String(x.id)===v.replace(/^0+/,''));
+ if(c){pdCli=c;$('pd-cnome').value=c.nome;return}
+ await pdPick()}
+function pdContinuar(){const tipo=$('pd-tipo').value,atend=$('pd-atend').value,vend=$('pd-vend').value;
+ if(!tipo||!atend||!vend){$('pd-err').textContent='Informe o tipo, o atendimento e o vendedor.';return}
+ const nomeDigitado=$('pd-cnome').value.trim().toUpperCase();
+ pedidoAtual={numero:$('pd-num').value,tipo,atendimento:atend,vendedor:vend,observacao:$('pd-obs').value.trim()};
+ if(pdCli)setCliente(pdCli);else cli={nome:nomeDigitado||'CONSUMIDOR FINAL',doc:''},$('clin').value='',$('clinome').value=cli.nome;
+ fecha('o-pedido');abertoId=null;itens=[];render();_show('vendas');
+ $('bn').textContent='NFC-e Nº '+pedidoAtual.numero+' · '+tipo.toUpperCase();msg('Nova NFC-e '+pedidoAtual.numero+' ('+tipo+'). Informe os produtos.');$('cod').focus()}
+async function salvarPedido(){if(!itens.length){msg('Adicione produtos antes de salvar a NFC-e.');return}
+ const b={orcamento:true,pedido:pedidoAtual,cliente:cli.nome,cliente_id:cli.id||null,cpf:cli.doc,operador:S.nome,desconto:dsc(),itens:itens.map(i=>({codigo:i.codigo,descricao:i.descricao,qtd:i.qtd,preco:i.preco,unidade:i.unidade}))};
+ const r=await api(abertoId?'/api/vendas/'+abertoId:'/api/vendas',abertoId?'PUT':'POST',b);const d=await r.json();
+ if(!r.ok){alert(d.erro||'Não foi possível salvar.');return}
+ msg('NFC-e '+String(d.id).padStart(6,'0')+' salva como 0-Em Aberto.');limpar();_show('pedidos');pdCarrega()}
+async function pdAbrir(i){const v=pdL[i];if(!v)return;if(v.status_pedido!=='0-Em Aberto'){msg('Esta NFC-e já está '+v.status_pedido+'.');return}
+ const d=await(await fetch('/api/vendas/'+v.id)).json(),x=d.venda;
+ pedidoAtual={numero:String(x.id).padStart(6,'0'),tipo:x.tipo_pedido||'Venda',atendimento:x.atendimento||'',vendedor:x.vendedor||'',observacao:x.observacao||''};
+ await abrirVendaAberta(v.id);$('bn').textContent='NFC-e Nº '+pedidoAtual.numero+' · '+pedidoAtual.tipo.toUpperCase()}
+function _show(t){if(t==='usuarios'&&S.nivel!=='ADMIN'){alert('Acesso restrito ao nível ADMIN.');return}tela=t;document.body.classList.toggle('pdv',t==='vendas');if(t==='pedidos')pdCarrega();
+ document.querySelectorAll('.scr').forEach(e=>e.style.display='none');$(t).style.display='flex';document.querySelectorAll('.m').forEach(m=>m.classList.remove('open'));
+ if(t==='vendas'){render();$('cod').focus()}if(t==='clientes'){novoCli();loadCli()}if(t==='usuarios'){novoUsr();loadUsr()}}
+document.querySelectorAll('.m>span').forEach(s=>s.onclick=e=>{const m=s.parentNode,on=m.classList.contains('open');document.querySelectorAll('.m').forEach(x=>x.classList.remove('open'));if(!on)m.classList.add('open');e.stopPropagation()});
+document.addEventListener('click',()=>document.querySelectorAll('.m').forEach(x=>x.classList.remove('open')));
+/* ---------- vendas ---------- */
+function parseQ(t){const m=String(t).match(/^\s*(\d+)\s*\*\s*(.*)$/);return m?{q:Math.max(1,parseInt(m[1])),t:m[2]}:{q:null,t:String(t)}}
+function setPend(){$('pend').style.display=pend>1?'block':'none';$('pend').textContent='Qtd: '+pend+' ×'}
+/* Leitor de código de barras USB (teclado). O leitor digita o código em milissegundos e envia ENTER:
+   se as teclas chegam rápido (menos de 60 ms entre elas), é leitura: o código vai para o campo de produto,
+   mesmo que o cursor esteja no cliente ou em outro lugar. Digitação humana é lenta e não é tratada assim. */
+(function(){
+  let ultimo=0, buf='', valorInicial='', rajada=false, campoInicial=null;
+  document.addEventListener('keydown',e=>{
+    if(tela!=='vendas'||document.querySelector('.ov.on,#fsrch.on'))return;
+    if(e.ctrlKey||e.altKey||e.metaKey)return;
+    const a=document.activeElement, campo=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA');
+    const agora=Date.now();
+    if(e.key.length===1){
+      if(agora-ultimo>60){ buf=''; rajada=false; valorInicial=campo?a.value:''; campoInicial=campo?a:null; }
+      ultimo=agora; buf+=e.key;
+      if(buf.length>=2) rajada=true;
+      if(rajada){ e.preventDefault(); e.stopPropagation(); if(a!==$('cod')) $('cod').focus(); }
+      else if(!campo){ $('cod').focus(); }
+      return;
+    }
+    if(e.key==='Enter'){
+      const ehLeitura = rajada && buf.length>=4 && agora-ultimo<=60;
+      if(ehLeitura){
+        e.preventDefault(); e.stopPropagation();
+        if(campoInicial && campoInicial!==$('cod')) campoInicial.value=valorInicial;
+        $('cod').value=buf; buf=''; rajada=false; $('cod').focus(); entra(); return;
+      }
+      if(!campo && $('cod').value.trim()){ e.preventDefault(); e.stopPropagation(); $('cod').focus(); entra(); }
+    }
+  },true);
+})();
+function entra(){const{q,t}=parseQ($('cod').value);if(q){pend=q;setPend()}const s=t.trim();
+ if(!s){if(q){$('cod').value='';abrirProd()}return}
+ const ex=achaProd(s),m=ex?[ex]:prods.filter(p=>p.codigo.includes(s)||p.descricao.toLowerCase().includes(s.toLowerCase()));
+ if(m.length===1)add(m[0]);else if(m.length>1){$('cod').value='';abrirProd(s)}else msg('Produto não encontrado.')}
+function msg(t){$('msg').textContent=t}
+function _abrirProdAntigo(f=''){const{q,t}=parseQ($('cod').value);if(q){pend=q;setPend();$('cod').value=t}abrir('o-prod');$('q').value=f;filtra();$('q').focus()}
+function filtra(){const{q,t}=parseQ($('q').value);if(q){pend=q;setPend()}$('qtag').textContent=pend>1?'Quantidade: '+pend+' ×':'';const s=t.trim().toLowerCase();lista=prods.filter(p=>p.codigo.includes(s)||p.descricao.toLowerCase().includes(s));pi=0;drawLp()}
+function drawLp(){$('lp').innerHTML=lista.map((p,i)=>`<tr class="${i==pi?'sel':''}" onclick="add(lista[${i}])"><td>${p.codigo}</td><td>${p.descricao}</td><td>${R(p.preco)}</td></tr>`).join('')}
+function add(p){if(!p)return;const q=pend;pend=1;setPend();const x=itens.find(t=>t.codigo==p.codigo);x?x.qtd+=q:itens.push({codigo:p.codigo,descricao:p.descricao,preco:p.preco,unidade:p.unidade||'UN',qtd:q});
+ sel=itens.findIndex(t=>t.codigo==p.codigo);$('bn').textContent=p.descricao.toUpperCase();fecha('o-prod');bip();$('cod').value='';render();msg(q+' × '+p.descricao+' adicionado(s).');goCli()}
+let srvT=null;
+async function abreSrv(){try{const r=await(await fetch('/api/rede')).json();$('sk').textContent=r.chave||'------';
+ $('sa').innerHTML=r.ips.map(ip=>'<div>'+ip+'</div>').join('')||'Sem rede detectada.';
+ $('sh').innerHTML='Sem site próprio? Abra direto no PinPad: '+r.ips.map(ip=>'<b>http://'+ip+':'+r.porta+'/pinpad.html</b>').join(' · ')+' (nesse caso não precisa de chave).'+(r.https?'':'<br>HTTPS ainda não está ativo (certificado não gerado): use esse endereço.')+'<br>Celular/tablet e computador precisam estar no mesmo Wi-Fi.'}catch{}
+ abrir('o-srv');srvSt();clearInterval(srvT);srvT=setInterval(srvSt,1000)}
+async function srvSt(){try{const s=await(await fetch('/api/tef/status')).json();$('ss').textContent=s.status+(s.disp?' — '+s.disp:'');$('ss').style.color=s.conectado?'#7dff9a':'#ff9a9a'}catch{}}
+function fechaSrv(){clearInterval(srvT);fecha('o-srv')}
+function copia(id){const t=$(id).innerText.split('\n')[0];try{navigator.clipboard.writeText(t)}catch{}}
+async function abreLeitor(){try{const r=await(await fetch('/api/rede')).json();$('lk').textContent=r.chave||'------';
+ $('lu').innerHTML=r.ips.map(ip=>(r.https?'<b>'+ip+':'+r.httpsPorta+'</b>  (HTTPS)':'<b>'+ip+':'+r.porta+'</b>  (HTTP)')).join('<br>')||'Sem rede detectada.';$('lh').textContent=r.https?'':'HTTPS ainda não está ativo (certificado não gerado).'}catch{}abrir('o-leitor')}
+let cL=[],cI=0;
+function abrirCons(){if(tela!=='vendas')return;abrir('o-cons');$('cons_q').value='';$('cres').innerHTML='';consFiltra();$('cons_q').focus()}
+let cpL2=[],cpI2=0;
+async function cuponsLista(){try{cpL2=(await(await api('/api/vendas?tipo=feitas')).json())}catch{cpL2=[]}cpI2=0;cpDraw2();abrir('o-cupons');$('o-cupons').focus&&0}
+function cpDraw2(){$('cp-l').innerHTML=cpL2.map((v,i)=>`<tr class="${i==cpI2?'sel':''}" onclick="cpPick(${i})"><td>${String(v.id).padStart(6,'0')}</td><td>${new Date(v.data).toLocaleString('pt-BR')}</td><td>${v.cliente}</td><td>${v.pagamento||''}</td><td style="text-align:right">${R(v.total)}</td></tr>`).join('')||'<tr><td colspan=5>Nenhum cupom emitido.</td></tr>'}
+async function cpPick(i){const v=cpL2[i];if(!v)return;fecha('o-cupons');fecha('o-cons');await carregaUltima(v.id);$('pv').textContent=cupomTxt(ultima);$('pvqr').innerHTML=tipoDoc(ultima)==='CUPOM'?qrDoc(ultima):'';abrir('o-prev')}
+function consFecha(){fecha('o-cons');$('cod').focus()}
+function consFiltra(){const q=$('cons_q').value.trim().toLowerCase();cL=q?prods.filter(p=>p.codigo.toLowerCase().includes(q)||p.descricao.toLowerCase().includes(q)||(p.barras||'').includes(q)):prods.slice();cI=0;consDraw()}
+function consDraw(){$('cl2').parentElement.style.display=$('cons_q').value.trim()?'block':'none';$('cl2').innerHTML=cL.map((p,i)=>`<tr class="${i==cI?'sel':''}" onclick="consSel(${i})"><td>${p.codigo}</td><td>${p.descricao}</td><td class="num">${R(p.preco)}</td></tr>`).join('')||'<tr><td>Nenhum produto encontrado.</td></tr>'}
+function consSel(i){const p=cL[i];if(!p)return;cI=i;consDraw();$('cres').innerHTML=`<div class="cd1">${p.descricao}</div><div class="cd2">${R(p.preco)}</div><div class="cd3">Código ${p.codigo}${p.barras?' · EAN '+p.barras:''} · ${p.unidade||'UN'}</div>`;bip()}
+function achaProd(c){c=String(c).trim();const f=x=>prods.find(p=>p.codigo===x||(p.barras&&p.barras===x));let p=f(c);if(p)return p;
+ if(c.length===13&&c[0]==='0'&&(p=f(c.slice(1))))return p;if(c.length===12&&(p=f('0'+c)))return p;
+ if(/^2\d{12}$/.test(c)){const n=c.slice(1,12);p=prods.find(x=>/^\d{1,11}$/.test(x.codigo)&&x.codigo.padStart(11,'0')===n)}return p||null}
+let scanSeq=null,scanN=0;
+async function pollScan(){if(!S)return;try{const r=await(await fetch('/api/scan?since='+(scanSeq===null?1e12:scanSeq))).json();
+  $('lt').textContent=r.leitores?'📷 Leitor conectado'+(r.leitores>1?' ('+r.leitores+')':''):'';
+  if(scanSeq===null){scanSeq=r.seq;return}
+  for(const s of r.scans){scanSeq=Math.max(scanSeq,s.id);onScan(s.codigo)}
+  if(++scanN%20===0)prods=await(await fetch('/api/produtos')).json()}catch{}}
+function onScan(code){if(tela!=='vendas')return;
+ if($('o-cons').classList.contains('on')){const p=achaProd(code);if(p){$('cons_q').value=code;cL=[p];cI=0;consDraw();consSel(0)}else{bip();$('cres').innerHTML='<div class="cd3">Código '+code+' não cadastrado.</div>'}return}
+ if(document.querySelector('.ov.on'))return;const p=achaProd(code);if(p)add(p);else{bip();msg('Código de barras '+code+' não cadastrado.')}}
+setInterval(pollScan,500);
+const sub=()=>Math.round(itens.reduce((s,i)=>s+i.qtd*i.preco,0)*100)/100;
+const dsc=()=>Math.min(Math.max(parseFloat(String($('desc').value).replace(',','.'))||0,0),sub());
+function render(){$('itens').innerHTML=itens.map((i,k)=>`<div class="rw ${k==sel?'sel':''}" onclick="sel=${k};render()" ondblclick="altQtd(${k})"><span>${i.codigo}</span><span>${i.descricao}</span><span>${i.qtd} ${i.unidade}</span><span class="num">${N2(i.preco)}</span><span class="num">${N2(i.qtd*i.preco)}</span></div>`).join('');
+ $('livre').style.display=itens.length?'none':'flex';$('qi').textContent=itens.reduce((s,i)=>s+i.qtd,0);$('sub').textContent=R(sub());$('tot').textContent=R(sub()-dsc());
+ $('cupom').textContent=cupomTxt({rascunho:1,operador:S?S.nome:'',cliente:cli.nome,cpf:cli.doc,itens,subtotal:sub(),desconto:dsc(),total:sub()-dsc(),pagamento:'A DEFINIR'})}
+function altQtd(k){if(!itens[k]){msg('Selecione um item.');return}const v=prompt('Nova quantidade para '+itens[k].descricao+' (0 exclui):',itens[k].qtd);if(v!==null)qtd(k,v)}
+function excItem(){if(!itens[sel]){msg('Selecione um item.');return}itens.splice(sel,1);sel=Math.max(0,sel-1);render()}
+function qtd(k,v){v=parseInt(v);if(v>0)itens[k].qtd=v;else itens.splice(k,1);render()}
+function limpar(){abertoId=null;pedidoAtual=null;itens=[];sel=0;$('bn').textContent='AGUARDANDO PRODUTO';pend=1;setPend();$('desc').value='0';setCliente(null);if(tela==='vendas')$('cod').focus()}
+async function loadClientesLista(){try{clientes=await(await api('/api/clientes')).json();$('dl-cli').innerHTML=clientes.map(c=>`<option value="${c.nome}">`).join('')}catch{}}
+function setCliente(c){cli=c?{id:c.id,nome:c.nome,doc:c.doc}:{nome:'CONSUMIDOR FINAL',doc:''};$('clin').value=c?String(c.id):'';$('clinome').value=cli.nome;$('clinome').style.color=c?'#fff':'#9db8e0';render()}
+let fsR=null,fsI=0,fsL=[],fsO=null;
+function fsearch(o){return new Promise(res=>{fsO=o;fsR=res;fsI=0;$('fs-t').textContent=o.titulo;$('fs-h').innerHTML='<tr>'+o.cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr>';$('fs-q').value=o.inicial||'';$('fsrch').classList.add('on');fsFiltra();$('fs-q').focus();$('fs-q').select()})}
+function fsFiltra(){const q=$('fs-q').value.trim().toLowerCase();fsL=fsO.items.filter(x=>!q||fsO.match(x,q));fsI=Math.min(fsI,Math.max(0,fsL.length-1));fsDraw()}
+function fsDraw(){$('fs-b').innerHTML=fsL.map((x,i)=>'<tr class="'+(i==fsI?'sel':'')+'" onclick="fsPick('+i+')">'+fsO.cols.map(c=>'<td'+(c[2]?' style="text-align:right"':'')+'>'+c[1](x)+'</td>').join('')+'</tr>').join('')||'<tr><td>Nenhum resultado.</td></tr>'}
+function fsPick(i){const x=fsL[i];if(!x)return;$('fsrch').classList.remove('on');const r=fsR;fsR=null;r(x)}
+function fsCancel(){$('fsrch').classList.remove('on');const r=fsR;fsR=null;if(r)r(null)}
+$('fs-q').addEventListener('input',()=>{fsI=0;fsFiltra()});
+$('fs-q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();fsI=Math.min(fsI+1,fsL.length-1);fsDraw()}else if(e.key==='ArrowUp'){e.preventDefault();fsI=Math.max(fsI-1,0);fsDraw()}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();fsPick(fsI)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fsCancel()}});
+const PCOLS=[['Código',p=>p.codigo],['Descrição',p=>p.descricao],['Preço',p=>R(p.preco),1]];
+const PMATCH=(p,q)=>p.codigo.toLowerCase().includes(q)||p.descricao.toLowerCase().includes(q)||(p.barras||'').includes(q);
+const CCOLS=[['Nº',c=>String(c.id).padStart(4,'0')],['Nome',c=>c.nome],['CPF/CNPJ',c=>c.doc||'']];
+const CMATCH=(c,q)=>String(c.id)===q.replace(/^0+/,'')||c.nome.toLowerCase().includes(q)||(!!c.doc&&c.doc.includes(q.replace(/\D/g,'')));
+async function abrirProd(f=''){const{q,t}=parseQ($('cod').value);if(q){pend=q;setPend()}$('cod').value='';
+ const p=await fsearch({titulo:'Pesquisar produto',items:prods,cols:PCOLS,match:PMATCH,inicial:f||t});if(p)add(p);else $('cod').focus()}
+function goCli(){$('clin').focus();$('clin').select()}
+function goProd(){$('cod').focus()}
+function cliNomeEdit(){const n=$('clinome').value.trim().toUpperCase();if(!n||n==='CONSUMIDOR FINAL'){setCliente(null)}else{cli={nome:n,doc:''};$('clinome').value=n;$('clinome').style.color='#fff'}}
+async function cliEnter(){const v=$('clin').value.trim();
+ if(v===''){const c=await fsearch({titulo:'Pesquisar cliente (obrigatório)',items:clientes,cols:CCOLS,match:CMATCH});if(c){setCliente(c);goProd()}else goCli();return}
+ if(v==='0'){setCliente(null);goProd();return}
+ const c=clientes.find(x=>String(x.id)===v.replace(/^0+/,''));
+ if(c){setCliente(c);goProd();return}
+ const c2=await fsearch({titulo:'Cliente não encontrado: pesquise',items:clientes,cols:CCOLS,match:CMATCH,inicial:v});if(c2){setCliente(c2);goProd()}else goCli()}
+let cpL=[],cpI=0;
+async function abrirCliPick(){await loadClientesLista();$('cpq').value='';cpFiltra();abrir('o-clipick');$('cpq').focus()}
+function cpFiltra(){const q=$('cpq').value.trim().toLowerCase(),d=q.replace(/\D/g,'');cpL=clientes.filter(c=>!q||String(c.id)===q.replace(/^0+/,'')||c.nome.toLowerCase().includes(q)||(d&&(c.doc||'').includes(d)));cpI=0;cpDraw()}
+function cpDraw(){$('cpl').innerHTML='<tr><th style="width:70px">Nº</th><th>Nome</th><th>CPF/CNPJ</th></tr>'+(cpL.map((c,i)=>`<tr class="${i==cpI?'sel':''}" onclick="cpSel(${i})"><td>${String(c.id).padStart(4,'0')}</td><td>${c.nome}</td><td>${c.doc||''}</td></tr>`).join('')||'<tr><td colspan=3>Nenhum cliente cadastrado.</td></tr>')}
+function cpSel(i){const c=cpL[i];if(!c)return;setCliente(c);fecha('o-clipick');$('cod').focus()}
+/* ---------- cupom térmico ---------- */
+const W=42,LN='-'.repeat(W),ctr=s=>' '.repeat(Math.max(0,Math.floor((W-s.length)/2)))+s,pd=(a,b)=>a+' '.repeat(Math.max(1,W-a.length-b.length))+b;
+const FP={DINHEIRO:'Dinheiro','CRÉDITO':'Crédito','DÉBITO':'Débito',PIX:'Pix','PROMISSÓRIA':'Promissória',CHEQUE:'Cheque'};
+function pgLines(d){const L=d.pagamentos&&d.pagamentos.length?d.pagamentos:[{forma:d.pagamento,valor:d.total}],a=L.map(p=>pd((FP[p.forma]||p.forma||'-')+(p.parcelas>1?' '+p.parcelas+'x':'')+':',N2(p.valor)));if(d.troco>0)a.push(pd('Troco:',N2(d.troco)));return a}
+function tipoDoc(d){if(MODE==='orc')return 'ORÇAMENTO';const P=d.pagamentos&&d.pagamentos.length?d.pagamentos:(d.pagamento?[{forma:d.pagamento,parcelas:1}]:[]);return P.some(p=>p.forma==='PROMISSÓRIA'||(p.forma==='CRÉDITO'&&p.parcelas>1))?'ORÇAMENTO':'CUPOM'}
+const escH=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function qrDoc(d){return '<div class="qrf">'+QR.svg('NFCE-DEMO|MERCADO MIRANDA|VENDA '+String(d.id).padStart(6,'0')+'|SEM VALOR FISCAL',{px:150,border:2})+'<div class="qrl">QR Code — DEMONSTRAÇÃO (sem consulta)</div></div>'}
+function docHTML(d){return '<pre class="t">'+escH(cupomTxt(d))+'</pre>'+(!d.rascunho&&tipoDoc(d)==='CUPOM'?qrDoc(d):'')}
+function cupomTxt(d){const tp=tipoDoc(d),l=[],dt=d.data?new Date(d.data):new Date(),n=d.rascunho?'EM ANDAMENTO':String(d.id).padStart(6,'0'),c=clientes.find(x=>x.nome===d.cliente);
+ l.push(ctr('MERCADO MIRANDA'),ctr('MERCADO MIRANDA - CEP: 76620-000'),LN,...(tp==='ORÇAMENTO'?[ctr('O R Ç A M E N T O'),ctr('DOCUMENTO SEM VALOR FISCAL')]:[ctr('C U P O M   F I S C A L'),ctr('SEM VALOR FISCAL - DEMONSTRAÇÃO')]),
+  'Nº: '+n+'  Data: '+dt.toLocaleDateString('pt-BR')+'  Hora: '+dt.toLocaleTimeString('pt-BR'),'Operador: '+(d.operador||'-')+'   Caixa: 001',LN,'Item Código  Descrição',pd('     Qtde Un.     Vl.Unit','Vl.Item'),LN);
+ let q=0;(d.itens||[]).forEach((i,k)=>{q+=i.qtd;l.push((String(k+1).padStart(3,'0')+' '+i.codigo.padEnd(6)+' '+i.descricao).slice(0,W),pd('    '+(i.qtd+' '+(i.unidade||'UN')).padEnd(9)+N2(i.preco).padStart(9),N2(i.qtd*i.preco)))});
+ l.push(LN,pd('Qtd. total de itens:',String(q)),pd('Subtotal do Cupom:',N2(d.subtotal)),pd('Desconto:',N2(d.desconto)),pd('Acréscimo:','0,00'),pd('Total do Cupom:',N2(d.total)),LN,...pgLines(d),LN,
+  'Nome....: '+((d.cliente&&d.cliente!=='CONSUMIDOR FINAL')?d.cliente:'CONSUMIDOR NÃO IDENTIFICADO.').slice(0,W-10),'Endereco: '+((c&&c.endereco)||'').slice(0,W-10),'CPF/CNPJ: '+(d.cpf||''),LN,...(tp==='ORÇAMENTO'?[ctr('ORÇAMENTO VÁLIDO POR 7 DIAS')]:[]),ctr('OBRIGADO PELA PREFERÊNCIA!'),'');
+ return l.join('\n')}
+/* ---------- pagamento / venda / impressão ---------- */
+const r2=x=>Math.round(x*100)/100,num=s=>{s=String(s).trim();return s.includes(',')?parseFloat(s.replace(/\./g,'').replace(',','.')):parseFloat(s)};
+let pg={lines:[],busy:false,add:false,parc:1,venc:''};
+const pPct=()=>{const p=num($('pdesc').value);return isNaN(p)?0:p},pOk=()=>pPct()>=0&&pPct()<=100,pDesc=()=>r2(sub()*Math.min(Math.max(pPct(),0),100)/100),pTot=()=>r2(sub()-pDesc());
+const pRest=()=>r2(pTot()-pg.lines.reduce((a,l)=>a+l.valor,0)),pTroco=()=>Math.max(0,r2(-pRest()));
+function pErr(t){$('perr').textContent=t||''}
+function abrirPag(){if(!itens.length){msg('Adicione produtos (F1).');return}bip();pg={lines:[],busy:false,add:false,parc:1,venc:''};$('pforma').value='DINHEIRO';$('pdesc').disabled=false;
+ $('pdesc').value=dsc()>0?String(r2(dsc()/sub()*100)).replace('.',','):'0';$('prec').dataset.t='';pErr('');abrir('o-pag');pgForma();pixHide();infoVenda();pgTab('info')}
+async function infoVenda(){let n='—';try{n=String((await(await fetch('/api/vendas/proximo')).json()).numero).padStart(6,'0')}catch{}
+ const q=itens.reduce((s,i)=>s+i.qtd,0);$('in-num').textContent=n;$('in-dt').textContent=new Date().toLocaleString('pt-BR');$('in-op').textContent=S.nome;$('in-nv').textContent=S.nivel;$('in-cx').textContent='001';
+ $('in-cli').textContent=(cli.id?String(cli.id).padStart(4,'0')+' — ':'')+cli.nome;$('in-doc').textContent=cli.doc||'—';$('in-it').textContent=itens.length+' item(ns) · '+q+' unidade(s)';
+ $('in-sub').textContent=R(sub());$('in-dsc').textContent=R(dsc());$('in-tot').textContent=R(sub()-dsc())}
+function pgTab(t){$('pg-info').classList.toggle('on',t==='info');$('pg-pag').classList.toggle('on',t==='pag');$('tab-info').classList.toggle('on',t==='info');$('tab-pag').classList.toggle('on',t==='pag');if(t==='pag'){pgCalc();$('pforma').focus()}else $('pbtn1').focus()}
+function pixHide(){const b=$('pixbox');if(b){b.style.display='none';b.innerHTML=''}}
+/* ---------- parcelamento do crédito (compras acima de R$ 10,00) ---------- */
+const PARC_MIN=10,PARC_MAX=12,PARC_VMIN=5;
+function parcOpcoes(v){const o=[];for(let n=1;n<=PARC_MAX;n++){if(n>1&&v/n<PARC_VMIN)break;o.push({n,p:r2(v/n)})}return o}
+function parcRender(){const box=$('parcbox'),f=$('pforma').value,rest=pRest();let v=num($('prec').value);if(!(v>0)||v>rest)v=rest;v=r2(v);
+ if(f!=='CRÉDITO'||!(v>PARC_MIN)||rest<=0.004){box.style.display='none';box.innerHTML='';box.dataset.k='';pg.parc=1;return}
+ const ops=parcOpcoes(v);if(!ops.find(o=>o.n===pg.parc))pg.parc=1;const key=ops.length+'|'+v+'|'+pg.parc;if(box.dataset.k===key&&box.style.display!=='none')return;box.dataset.k=key;
+ box.style.display='block';box.innerHTML='<div class="parch">Parcelamento — '+R(v)+'</div><div class="parcl">'+ops.map(o=>`<label class="parco"><input type="radio" name="parc" value="${o.n}" ${o.n===pg.parc?'checked':''} onchange="pg.parc=+this.value"><span>${o.n===1?'À vista':o.n+'x'} de ${R(o.p)}</span><small>${o.n===1?'':'sem juros'}</small></label>`).join('')+'</div><div class="row" style="margin-top:6px"><button id="parcok" onclick="addClick()">Confirmar</button></div>'}
+/* ---------- Pix: "Gerando Código QR...." -> QR por 10 s -> confirmado ---------- */
+let mirrorId=null;
+async function mirror(forma,valor){mirrorId=null;try{const r=await fetch('/api/tef/pagar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor,forma})});if(r.ok)mirrorId=(await r.json()).id}catch{}}   // se houver PinPad conectado ele acompanha; sem PinPad, segue sem erro
+function mirrorCancel(){if(mirrorId)fetch('/api/tef/resp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:mirrorId,r:'CANCEL'})}).catch(()=>{});mirrorId=null}
+let pixcRes=null,pixcT=[];
+function pixConfirma(valor){return new Promise(res=>{pixcRes=res;pixcT.forEach(clearTimeout);pixcT=[];$('pixc-h').textContent='PIX';$('pixc-gen').style.display='flex';$('pixc-body').style.display='none';abrir('o-pixc');mirror('PIX',valor);
+ pixcT.push(setTimeout(()=>{const payload='PIX DEMONSTRACAO|MERCADO MIRANDA|VENDA '+$('in-num').textContent+'|'+Math.random().toString(16).slice(2,10);
+  $('pixc-h').textContent='PIX';$('pixc-qr').innerHTML='';$('pixc-gen').style.display='none';$('pixc-body').style.display='block';$('pixc-t').textContent='LEIA O QR-CODE NO PINPAD.';
+  pixcT.push(setTimeout(()=>{$('pixc-t').textContent='Pix confirmado! (DEMONSTRAÇÃO)';bip();pixcT.push(setTimeout(()=>{if(pixcRes){fecha('o-pixc');const r=pixcRes;pixcRes=null;r(true)}},1200))},10000))},5000))})}
+function pixCancel(){pixcT.forEach(clearTimeout);fecha('o-pixc');mirrorCancel();if(pixcRes){const r=pixcRes;pixcRes=null;r(false)}}
+/* ---------- Crédito/Débito: INICIANDO.... (5 s) -> APROXIME... (5 s) -> confirma sozinho ---------- */
+let cartRes=null,cartT=[];
+function cartaoConfirma(forma,valor,parc){return new Promise(res=>{cartRes=res;cartT.forEach(clearTimeout);cartT=[];
+ $('tef-h').textContent=(forma==='CRÉDITO'?'Crédito':'Débito')+(parc>1?' em '+parc+'x':'')+' — '+R(valor)+' (DEMONSTRAÇÃO)';$('tef-t').textContent='INICIANDO A OPERAÇÃO DE PAGAMENTO.';abrir('o-tef');mirror(forma,valor);
+ cartT.push(setTimeout(()=>{$('tef-t').textContent='APROXIME, INSIRA OU PASSE O CARTÃO NO PINPAD.';
+  cartT.push(setTimeout(()=>{$('tef-t').textContent='Transação Aprovada! (DEMONSTRAÇÃO)';bip();cartT.push(setTimeout(()=>{if(cartRes){fecha('o-tef');const r=cartRes;cartRes=null;r(true)}},1200))},5000))},5000))})}
+function cartaoCancel(){cartT.forEach(clearTimeout);fecha('o-tef');mirrorCancel();if(cartRes){const r=cartRes;cartRes=null;r(false)}}
+const emFS=()=>!!document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches;
+function fsUI(){document.body.classList.toggle('fs',emFS())}
+document.addEventListener('fullscreenchange',fsUI);addEventListener('resize',fsUI);try{matchMedia('(display-mode: fullscreen)').addEventListener('change',fsUI)}catch{}
+function toggleFS(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});setTimeout(fsUI,200)}
+function sairFS(){if(document.fullscreenElement)document.exitFullscreen();setTimeout(fsUI,200)}
+function pedeSair(){abrir('o-sair')}
+function sairSistema(){STORE.removeItem('rmc_user');if(document.fullscreenElement)document.exitFullscreen();window.close();setTimeout(()=>{location.href='/login.html'},500)}
+function pgForma(){const f=$('pforma').value==='PROMISSÓRIA';$('prec').disabled=f;$('prec').dataset.t='';pg.parc=1;pgCalc();if(f)abrirProm()}
+function abrirProm(){const d=new Date();d.setDate(d.getDate()+30);$('pcli').value=cli.id?cli.nome:'';$('pvenc').value=pg.venc||d.toISOString().slice(0,10);$('perr2').textContent='';abrir('o-prom');$('pcli').focus()}
+function promKey(e,id){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$(id).focus()}}
+function promOk(){const c=clientes.find(x=>x.nome===$('pcli').value.trim().toUpperCase()||(x.doc&&x.doc===$('pcli').value.replace(/\D/g,'')));
+ if(!c){$('perr2').textContent='Cliente não cadastrado. Cadastre em Cadastrar Clientes.';return}if(!$('pvenc').value){$('perr2').textContent='Informe o vencimento.';return}
+ setCliente(c);pg.venc=$('pvenc').value;fecha('o-prom');$('pforma').focus()}
+function promCancel(){fecha('o-prom');$('pforma').value='DINHEIRO';pgForma2()}
+function pgForma2(){$('prec').disabled=false;$('prec').dataset.t='';pg.parc=1;pgCalc();$('pforma').focus()}
+const PICO_ORDEM=['DINHEIRO','PIX','DÉBITO','CRÉDITO','PROMISSÓRIA','CHEQUE'];
+function pgSetaIcone(k){const i=Math.max(0,PICO_ORDEM.indexOf($('pforma').value));let n=i;if(k==='ArrowRight')n=Math.min(i+1,PICO_ORDEM.length-1);else if(k==='ArrowLeft')n=Math.max(i-1,0);else if(k==='ArrowDown')n=Math.min(i+4,PICO_ORDEM.length-1);else if(k==='ArrowUp')n=Math.max(i-4,0);pgIcone(PICO_ORDEM[n])}
+function pgIcone(f){$('pforma').value=f;pgForma();pgTab('pag')}
+function pgCalc(){document.querySelectorAll('.pico').forEach(e=>e.classList.toggle('on',e.dataset.f===$('pforma').value));if($('vcomp'))$('vcomp').textContent=R(pTot());const ok=pOk();$('pdr').textContent=ok?'= R$ '+N2(pDesc()):'';if(!ok)pErr('Desconto deve ficar entre 0% e 100%.');else if($('perr').textContent.startsWith('Desconto'))pErr('');
+ $('psub').textContent=R(sub());$('ptot').textContent=R(pTot());
+ if($('prec').dataset.t!=='1'&&pRest()>0)$('prec').value=N2(pRest());
+ if($('pforma').value==='PROMISSÓRIA'&&pRest()>0)$('prec').value=N2(pRest());
+ $('plist').innerHTML=pg.lines.map((l,i)=>`<div class="pl"><span>${l.forma}${l.parcelas>1?' '+l.parcelas+'x':''}</span><span>${R(l.valor)}${l.ok?' ✔':`<a onclick="pgDel(${i})" title="Remover">✕</a>`}</span></div>`).join('');
+ const rest=pRest(),rec=num($('prec').value)||0,tr=rest>0&&$('pforma').value==='DINHEIRO'&&rec>rest?r2(rec-rest):pTroco();
+ $('pinfo').textContent=pg.lines.length&&rest>0?'RESTANTE: '+R(rest):tr>0?'TROCO: '+R(tr):rest<=0&&pg.lines.length?'Pagamento completo.':'';
+ $('padd').disabled=rest<=0.004;parcRender()}
+function pgDel(i){if(pg.lines[i].ok)return;pg.lines.splice(i,1);$('pdesc').disabled=pg.lines.length>0;$('prec').dataset.t='';pErr('');pgCalc()}
+const PO=['pforma','pdesc','prec','padd','pfin'];
+function pgNext(id){let i=PO.indexOf(id)+1;while(i<PO.length-1&&$(PO[i]).disabled)i++;$(PO[i]).focus();if(PO[i]==='prec')$('prec').select()}
+function pgKey(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();pgNext(e.target.id)}}
+let viaR=null;
+function viaPergunta(){return new Promise(r=>{viaR=r;abrir('o-via');$('via-sim').focus()})}
+function viaRes(v){fecha('o-via');if(viaR){const r=viaR;viaR=null;r(v)}}
+async function fimVenda(id){const semCupom=pg.lines.some(l=>l.ok)&&pg.via===false;limpar();if(semCupom)return;await carregaUltima(id);abrir('o-imp')}
+async function addClick(){const r=await adicionar();if(r==='completo'){if(pg.lines.some(l=>l.ok)&&!$('o-pag').classList.contains('on'))setTimeout(finalizar,0);else $('pfin').focus()}else if(r==='parcial')$('pforma').focus()}
+async function pgRecKey(e){if(e.key!=='Enter')return;e.preventDefault();e.stopPropagation();if($('parcbox').style.display!=='none'&&$('parcok'))$('parcok').focus();else addClick()}
+/* ADICIONAR PGT.: lança a forma escolhida na lista. 'completo' = total coberto | 'parcial' = falta receber | null = erro/cancelado */
+async function adicionar(){if(pg.add)return null;pg.add=true;try{pErr('');
+ if(!pOk()){pErr('Desconto deve ficar entre 0% e 100%.');return null}
+ const rest=pRest();if(rest<=0.004)return 'completo';
+ const f=$('pforma').value;if(f==='PROMISSÓRIA'&&(!cli.id||!pg.venc)){abrirProm();return null}
+ let rec=f==='PROMISSÓRIA'?rest:num($('prec').value);if(!(rec>0)){pErr('Informe o valor recebido.');return null}rec=r2(rec);
+ if(f!=='DINHEIRO'&&rec>rest+0.004){pErr('Valor maior que o restante. Só DINHEIRO dá troco.');return null}
+ const parc=(f==='CRÉDITO'&&rec>PARC_MIN)?(pg.parc||1):1;
+ let ok=true;if(f==='PIX')ok=await pixConfirma(rec);else if(f==='CRÉDITO'||f==='DÉBITO')ok=await cartaoConfirma(f,rec,parc);
+ if(!ok)return null;
+ if(f==='PIX'||f==='CRÉDITO'||f==='DÉBITO'){if(pRest()-rec<=0.004)fecha('o-pag');pg.via=await viaPergunta()}
+ pg.lines.push({forma:f,valor:rec,parcelas:parc,ok:f==='PIX'||f==='CRÉDITO'||f==='DÉBITO'});pg.parc=1;$('pdesc').disabled=true;$('prec').dataset.t='';pgCalc();
+ return pRest()<=0.004?'completo':'parcial'}finally{pg.add=false}}
+async function finalizar(){if(pg.busy)return;pg.busy=true;try{pErr('');
+ if(!pOk()){pErr('Desconto deve ficar entre 0% e 100%.');return}
+ if(pRest()>0.004){const r=await adicionar();if(r!=='completo'){if(r==='parcial')pErr('Falta receber '+R(pRest())+'.');return}}
+ if(!pg.lines.length)pg.lines.push({forma:$('pforma').value,valor:0,parcelas:1});
+ let aut=null;if(abertoId){aut=await AUTORIZA.pedir({titulo:'Finalizar a venda em aberto '+String(abertoId).padStart(6,'0'),token:S.token,alvo:'venda:'+abertoId});if(!aut){pErr('Autorização cancelada.');return}}
+ const tr=pTroco();const nomeDig=($('pcli-nome')&&$('pcli-nome').value.trim())||'';if(nomeDig&&!cli.id&&cli.nome==='CONSUMIDOR FINAL')cli={nome:nomeDig.toUpperCase(),doc:''};$('desc').value=pDesc().toFixed(2);render();fecha('o-pag');
+ let r;
+ if(abertoId){const pu=await api('/api/vendas/'+abertoId,'PUT',{cliente:cli.nome,cpf:cli.doc,operador:S.nome,desconto:dsc(),itens:itens.map(i=>({codigo:i.codigo,descricao:i.descricao,qtd:i.qtd,preco:i.preco,unidade:i.unidade}))});if(!pu.ok){abrir('o-pag');pErr((await pu.json()).erro||'Erro ao atualizar a venda.');return}
+  r=await api('/api/vendas/'+abertoId+'/baixa','POST',{desconto:dsc(),troco:tr,cliente_id:cli.id||null,vencimento:pg.venc||'',pagamentos:pg.lines.map(l=>({forma:l.forma,valor:l.valor,parcelas:l.parcelas||1}))},{'x-autorizacao':aut.ticket});const dd=await r.json();dd.id=abertoId;if(!r.ok){abrir('o-pag');pErr(dd.erro||'Erro ao baixar a venda.');return}await fimVenda(abertoId);return}
+ r=await api('/api/vendas','POST',{pedido:pedidoAtual,cliente:cli.nome,cliente_id:cli.id||null,vencimento:pg.venc||'',cpf:cli.doc,operador:S.nome,desconto:dsc(),troco:tr,pagamentos:pg.lines.map(l=>({forma:l.forma,valor:l.valor,parcelas:l.parcelas||1})),itens:itens.map(i=>({codigo:i.codigo,descricao:i.descricao,qtd:i.qtd,preco:i.preco,unidade:i.unidade}))});
+ const d=await r.json();if(!r.ok){abrir('o-pag');pErr(d.erro||'Erro ao gravar a venda.');return}await fimVenda(d.id)}finally{pg.busy=false}}
+
+async function carregaUltima(id){const d=await(await fetch('/api/vendas/'+id)).json(),v=d.venda;ultima={...v,pagamentos:d.pagamentos||[],itens:d.itens.map(i=>({...i,unidade:i.unidade||'UN'}))}}
+async function impUltima(){if(!ultima){const l=await(await fetch('/api/vendas')).json();if(!l.length){msg('Nenhuma venda para imprimir.');return}await carregaUltima(l[0].id)}abrir('o-imp')}
+let pvSize=13,pvPrinter='',pvCopias=1;
+function impPick(el){document.querySelectorAll('#imp-list div').forEach(d=>d.classList.remove('sel'));el.classList.add('sel')}
+function cancelarVenda(){if(confirm('Cancelar a venda inteira? Os itens serão apagados.')){fecha('o-pag');pixHide();limpar()}}
+function impOkVenda(){const s=document.querySelector('#imp-list .sel');if(s)prev(s.dataset.p)}
+function prev(p){fecha('o-imp');pvPrinter=p;pvCopias=Math.max(1,Math.min(9,parseInt(($('imp-q')||{value:1}).value)||1));$('pv-i').textContent='Impressora: '+p;$('pv').textContent=cupomTxt(ultima);$('pvqr').innerHTML=tipoDoc(ultima)==='CUPOM'?qrDoc(ultima):'';pvSize=13;$('pv').style.fontSize='13px';abrir('o-prev')}
+function zoom(d){pvSize=Math.min(22,Math.max(9,pvSize+d*2));$('pv').style.fontSize=pvSize+'px'}
+function imprimirAgora(){$('print').innerHTML=Array.from({length:pvCopias},()=>docHTML(ultima)).join('<div style="page-break-after:always"></div>')+'<pre>Impressora: '+escH(pvPrinter)+'</pre>';window.print();fechaPrev()}
+function fechaPrev(){fecha('o-prev');if(tela==='vendas'){if(ultima&&itens.length)limpar();$('cod').focus()}}
+/* ---------- clientes ---------- */
+async function loadCli(){const l=await(await api('/api/clientes?q='+encodeURIComponent($('cq').value))).json();window._cl=l;
+ $('cl').innerHTML=l.map(c=>`<tr onclick="editCli(${c.id})"><td>${c.nome}</td><td>${c.doc||''}</td><td>${c.telefone||''}</td></tr>`).join('')||'<tr><td colspan=3>Nenhum cliente cadastrado.</td></tr>'}
+function novoCli(){['cid','cn','cd','ct2','ce','ca'].forEach(i=>$(i).value='');$('ct').textContent='Novo cliente';$('cmsg').textContent=''}
+function editCli(id){const c=window._cl.find(x=>x.id==id);$('cid').value=c.id;$('cn').value=c.nome;$('cd').value=c.doc||'';$('ct2').value=c.telefone||'';$('ce').value=c.email||'';$('ca').value=c.endereco||'';$('ct').textContent='Editar cliente';$('cmsg').textContent=''}
+async function saveCli(){const id=$('cid').value,b={nome:$('cn').value,doc:$('cd').value,telefone:$('ct2').value,email:$('ce').value,endereco:$('ca').value};
+ const r=await api(id?'/api/clientes/'+id:'/api/clientes',id?'PUT':'POST',b),d=await r.json();if(!r.ok){$('cmsg').textContent=d.erro;return}$('cmsg').style.color='#7dff9a';$('cmsg').textContent='Cliente salvo.';setTimeout(()=>$('cmsg').style.color='#ff8a8a',2000);novoCli();$('cmsg').textContent='Cliente salvo.';loadCli();loadClientesLista()}
+async function delCli(){const id=$('cid').value;if(!id){$('cmsg').textContent='Selecione um cliente na lista.';return}if(!confirm('Excluir o cliente "'+$('cn').value+'"?'))return;await api('/api/clientes/'+id,'DELETE');novoCli();loadCli();loadClientesLista()}
+/* ---------- usuários ---------- */
+async function loadUsr(){const r=await api('/api/usuarios');if(!r.ok){$('ul').innerHTML='';return}const l=await r.json();window._ul=l;$('ul').innerHTML=l.map(u=>`<tr onclick="editUsr(${u.id})"><td>${u.nome}</td><td>${u.nivel}</td></tr>`).join('')}
+function novoUsr(){['uid','un','us'].forEach(i=>$(i).value='');$('ul2').value='CAIXA';$('ut').textContent='Novo usuário';$('us-h').textContent='';$('umsg').textContent='';$('un').disabled=false}
+function editUsr(id){const u=window._ul.find(x=>x.id==id);$('uid').value=u.id;$('un').value=u.nome;$('us').value='';$('ul2').value=u.nivel;$('ut').textContent='Editar usuário';$('us-h').textContent='(vazio = manter)';$('umsg').textContent='';$('un').disabled=!!u.fixo}
+async function saveUsr(){const id=$('uid').value,r=await api(id?'/api/usuarios/'+id:'/api/usuarios',id?'PUT':'POST',{nome:$('un').value,senha:$('us').value,nivel:$('ul2').value}),d=await r.json();
+ if(!r.ok){$('umsg').style.color='#ff8a8a';$('umsg').textContent=d.erro;return}novoUsr();$('umsg').style.color='#7dff9a';$('umsg').textContent='Usuário salvo.';loadUsr()}
+async function delUsr(){const id=$('uid').value;if(!id){$('umsg').textContent='Selecione um usuário na lista.';return}if(!confirm('Excluir o usuário "'+$('un').value+'"?'))return;const r=await api('/api/usuarios/'+id,'DELETE');if(!r.ok){$('umsg').style.color='#ff8a8a';$('umsg').textContent=(await r.json()).erro;return}novoUsr();loadUsr()}
+/* ---------- teclado ---------- */
+document.addEventListener('keydown',e=>{
+ if($('o-pixc').classList.contains('on')){if(e.key==='Escape')pixCancel();return}
+ if($('o-tef').classList.contains('on')){if(e.key==='Escape')cartaoCancel();return}
+ if($('o-sair').classList.contains('on')){if(e.key==='Escape')fecha('o-sair');return}
+ if($('o-clipick').classList.contains('on')){if(e.key==='ArrowDown'){e.preventDefault();cpI=Math.min(cpI+1,cpL.length-1);cpDraw()}else if(e.key==='ArrowUp'){e.preventDefault();cpI=Math.max(cpI-1,0);cpDraw()}else if(e.key==='Enter'){e.preventDefault();cpSel(cpI)}else if(e.key==='Escape'){fecha('o-clipick');$('cod').focus()}return}
+ if($('o-pag').classList.contains('on')&&$('pg-info').classList.contains('on')&&!$('o-prom').classList.contains('on')){if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();pgTab('pag')}else if(e.key==='Escape'){fecha('o-pag');pixHide()}return}
+ if($('o-pag').classList.contains('on')&&$('pg-pag').classList.contains('on')&&!$('o-prom').classList.contains('on')&&document.activeElement.tagName!=='INPUT'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();pgSetaIcone(e.key);return}
+ if($('o-prev').classList.contains('on')){if(e.key==='Escape')fechaPrev();return}
+ if($('o-cupons').classList.contains('on')){if(e.key==='ArrowDown'){e.preventDefault();cpI2=Math.min(cpI2+1,cpL2.length-1);cpDraw2()}else if(e.key==='ArrowUp'){e.preventDefault();cpI2=Math.max(cpI2-1,0);cpDraw2()}else if(e.key==='Enter'){e.preventDefault();cpPick(cpI2)}else if(e.key==='Escape'){fecha('o-cupons')}return}
+ if($('o-cons').classList.contains('on')){if(e.key==='F8'){e.preventDefault();cuponsLista();return}if(e.key==='ArrowDown'){e.preventDefault();cI=Math.min(cI+1,cL.length-1);consDraw()}else if(e.key==='ArrowUp'){e.preventDefault();cI=Math.max(cI-1,0);consDraw()}else if(e.key==='Enter'){e.preventDefault();consSel(cI)}return}
+ if($('o-prod').classList.contains('on')){if(e.key==='ArrowDown'){pi=Math.min(pi+1,lista.length-1);drawLp()}else if(e.key==='ArrowUp'){pi=Math.max(pi-1,0);drawLp()}else if(e.key==='Enter')add(lista[pi]);else if(e.key==='Escape'){fecha('o-prod');$('cod').focus()}return}
+ if(e.key==='Escape'&&$('o-cupons').classList.contains('on')){fecha('o-cupons');return}
+ if(e.key==='Escape'){['o-pag','o-sobre','o-leitor'].forEach(fecha);pixHide();if($('o-srv').classList.contains('on'))fechaSrv()}
+ if(tela==='ctl'&&!document.querySelector('.ov.on')){if(e.key==='ArrowDown'){e.preventDefault();ctlI=Math.min(ctlI+1,ctlV.length-1);ctlDraw()}else if(e.key==='ArrowUp'){e.preventDefault();ctlI=Math.max(ctlI-1,0);ctlDraw()}else if(e.key==='Enter'&&document.activeElement!==$('ctl-q'))ctlAcao();else if(e.key==='Escape')show('home')}
+ if(tela==='pedidos'&&!document.querySelector('.ov.on')){if(e.key==='F2'){e.preventDefault();novaNFCe()}else if(e.key==='ArrowDown'){e.preventDefault();pdI=Math.min(pdI+1,pdL.length-1);pdDraw()}else if(e.key==='ArrowUp'){e.preventDefault();pdI=Math.max(pdI-1,0);pdDraw()}else if(e.key==='Enter'){pdAbrir(pdI)}else if(e.key==='Escape')show('home');return}
+ if(tela==='vendas'&&pedidoAtual&&e.key==='F1'&&!document.querySelector('.ov.on')){e.preventDefault();salvarPedido();return}
+ if(tela==='vendas'){const k={F1:abrirProd,F3:()=>altQtd(sel),F4:excItem,F5:impUltima,F6:abrirCons,F9:abrirPag,F10:limpar,F12:()=>{if(MODE!=='cupom')show('home')}}[e.key];if(k){e.preventDefault();k()}}});
+setInterval(()=>{if($('vd'))$('vd').textContent=new Date().toLocaleString('pt-BR');if($('rel'))$('rel').textContent='Data: '+new Date().toLocaleDateString('pt-BR')+'  Hora: '+new Date().toLocaleTimeString('pt-BR')},1000);
+applyMode();
+if(S)iniciar();else location.replace(LOGIN);
+</script></body></html>

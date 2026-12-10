@@ -1,0 +1,13 @@
+{
+  "name": "nfce-rmc",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "build": "node build-exes.js ../out"
+  },
+  "devDependencies": {
+    "postject": "^1.0.0-alpha.6",
+    "rcedit": "^4.0.1"
+  }
+}
